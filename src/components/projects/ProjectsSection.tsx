@@ -1,304 +1,560 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUpRight, X, ExternalLink, Sparkles } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useIsClient } from "@/lib/use-is-client";
+import Image from "next/image";
+import { m, AnimatePresence } from "framer-motion";
+import { ArrowUpRight, X, ExternalLink, Sparkles, Lightbulb, Lock, RotateCw, MonitorPlay, Image as ImageIcon, ShieldCheck } from "lucide-react";
 
 interface Project {
+  slug: string;
   title: string;
-  role?: string;
-  org?: string;
+  role: string;
+  org: string;
   description: string;
-  impact: string;
+  metrics: { value: string; label: string }[];
   tags: string[];
   accent: string;
   domain: string;
   url?: string;
-  highlights?: string[];
+  /** Screenshot of the live site, in /public/projects */
+  preview?: string;
+  /** True only when the live site allows being framed (no X-Frame-Options / frame-ancestors block) */
+  embeddable?: boolean;
+  highlights: string[];
+  /** Why it was built this way (confirmed by Nitesh) */
+  decisions: string[];
+  /** Extra public resources shown in the popup */
+  links?: { label: string; url: string }[];
 }
 
 const projects: Project[] = [
   {
-    title: "JNARDDC National Stakeholders Portal",
-    role: "Senior Angular Developer",
-    org: "Ministry of Mines, Govt. of India",
-    description: "Architected an Angular 17 enterprise platform integrating 3 portals: Citizen, Admin, and CMS Portal in a single codebase for national non-ferrous metal recycling workflows.",
-    impact: "Unified 3 portals into 1 codebase | 80%+ test coverage | -40% bundle load time",
-    tags: ["Angular 17", "TypeScript 5.4", "RxJS", "Angular Material", "Chart.js", "Jasmine", "Karma", "Bootstrap 5", "Docker"],
-    accent: "from-[var(--accent)] to-[#6ee7b7]",
-    domain: "GovTech",
-    url: "https://nfmrecycling.jnarddc.gov.in/",
-    highlights: [
-      "Unified Multi-Portal Architecture: Architected an Angular 17 platform integrating 3 portals: Citizen, Admin, and CMS Portal all in a single codebase.",
-      "Dynamic Reactive Forms: Built dynamic multi-step onboarding & NCMM incentive forms with Reactive FormArrays and reusable component architecture.",
-      "Green Rating Audits & CMS: Engineered Green Rating audits, Admin approval dashboards, and CMS Portals.",
-      "Testing & Performance Optimization: Wrote Jasmine/Karma unit test suites (80%+ coverage) and optimized 20+ lazy-loaded modules, slashing bundle load times by 40%.",
-    ],
-  },
-  {
-    title: "UX4G Design System",
+    slug: "ux4g-design-system",
+    title: "UX4G Design System 3.0",
     role: "Frontend Lead",
     org: "NeGD, Ministry of Electronics & IT (MeitY)",
-    description: "India's national design system standardizing accessible, citizen-first UI across public digital platforms, delivering a 100% GIGW 3.0 & WCAG 2.1 AA UI foundation.",
-    impact: "100% GIGW 3.0 & WCAG 2.1 AA | 57 Components | 66 Patterns | MCP Server",
-    tags: ["Design System", "Storybook", "React", "Angular", "Web Components", "MCP Server", "Claude Code", "Gemini CLI", "WCAG 2.1 AA", "GIGW 3.0"],
-    accent: "from-[var(--primary)] to-[#7dd3fc]",
-    domain: "GovTech",
+    description:
+      "India's national design system for government services: a token engine, 57 accessible components, 66 citizen patterns and Storybook 8 docs for HTML, React 19 and Angular, shipped via NPM and the official CDN.",
+    metrics: [
+      { value: "57", label: "Components" },
+      { value: "1,148", label: "Design tokens" },
+      { value: "3,000+", label: "Utility classes" },
+    ],
+    tags: ["TypeScript", "React 19", "Next.js", "Angular", "Storybook 8", "SCSS", "Vite", "Vitest", "Jest", "Playwright", "MCP", "Docker", "Jenkins"],
+    accent: "from-[var(--primary)] to-[var(--primary-light)]",
+    domain: "Design System",
     url: "https://doc.ux4g.gov.in/",
+    links: [
+      { label: "Storybook: components, patterns & code", url: "https://web.ux4g.gov.in/" },
+      { label: "Developer documentation", url: "https://doc.ux4g.gov.in/" },
+    ],
+    preview: "/projects/ux4g-design-system.png",
+    decisions: [
+      "Used rem units for every token, so components scale with the user's browser font size, which accessibility requires.",
+      "Shipped one system to HTML, React 19 and Angular through NPM and the official CDN, so any government team can adopt it on the stack it already uses.",
+    ],
     highlights: [
-      "National Rollout & Foundation: Spearheaded UX4G (v3.0+), delivering a 100% GIGW 3.0 & WCAG 2.1 AA UI foundation adopted across central ministries, state portals, and public infrastructure.",
-      "Storybook & Pattern Architecture: Authored comprehensive Storybook documentation covering 57 UI components, 66 citizen patterns across 9 domains, and 8 service pattern flows with code for HTML, React, and Angular.",
-      "AI-Driven Development: Built UX4G Model Context Protocol (MCP) server & agent skills for Claude Code and Gemini CLI for automated, zero-hallucination UI generation.",
-      "Multi-Framework Architecture: Engineered tree-shakeable packages and design token engine with native theming, dark mode, and enterprise-grade accessibility compliance.",
+      "Led the project and architected a token system of 594 primitive and 554 semantic tokens with 100% rem-based scaling, supporting Light/Dark modes and GIGW 3.0 high-contrast themes.",
+      "Delivered 3,000+ utility classes, 57 accessible UI components and 66 citizen patterns across 9 domains (Health, Education, Agriculture), plus 8 service flows and Storybook 8 docs for HTML, React 19 and Angular.",
+      "Distributed via NPM (ux4g-web-components) and the official CDN.",
+      "Created the UX4G MCP Server and llms.txt pipeline so Claude Code, Gemini CLI and Cursor can scaffold compliant UIs.",
+      "Established automated testing for UX4G web components using Vitest, Jest and Playwright.",
     ],
   },
   {
+    slug: "audit360",
+    title: "UX4G Automated UX (Audit360)",
+    role: "Senior Frontend Developer",
+    org: "NeGD, Ministry of Electronics & IT (MeitY)",
+    description:
+      "A platform that automates UX4G compliance, performance and accessibility audits against GIGW and WCAG, with live Lighthouse runs, viewport screenshots and scoring dashboards.",
+    metrics: [
+      { value: "10K+", label: "Audit reports" },
+      { value: "GIGW", label: "+ WCAG checks" },
+      { value: "Live", label: "WebSocket audits" },
+    ],
+    tags: ["Angular 16", "Next.js", "TypeScript", "RxJS", "SCSS", "Bootstrap 5", "Angular Material", "ApexCharts", "Karma", "Jasmine", "Docker", "SonarQube"],
+    accent: "from-[var(--primary)] to-[var(--primary-light)]",
+    domain: "GovTech · Audit",
+    url: "https://audit360.ux4g.gov.in/onboarding",
+    preview: "/projects/audit360.png",
+    embeddable: true,
+    decisions: [
+      "Used WebSockets for audit runs, so single and multi-URL Lighthouse results stream in live instead of the user waiting on one long request.",
+      "Put SonarQube quality gates and Karma/Jasmine tests in the pipeline, so a tool that audits quality is held to the same standard itself.",
+    ],
+    highlights: [
+      "Engineered a platform to automate UX4G compliance, performance and accessibility audits against GIGW and WCAG, generating 10,000+ website audit reports.",
+      "Built responsive audit dashboards in Angular 16 with RxJS and ApexCharts for analytics and scoring.",
+      "Connected RESTful APIs and WebSockets to run single/multi-URL Lighthouse audits and automated viewport screenshots.",
+      "Enforced code quality with SonarQube quality gates and Karma/Jasmine unit tests.",
+    ],
+  },
+  {
+    slug: "ux4g-accessibility",
     title: "UX4G Accessibility Tool",
-    role: "Frontend Developer",
-    org: "NeGD, Ministry of Electronics & IT (MeitY), Govt. of India",
-    description: "India's plug-and-play Accessibility Widget (v1.0–v3.26), distributed via CDN (cdn.ux4g.gov.in), delivering instant assistive capabilities across government portals.",
-    impact: "National Assistive Widget on cdn.ux4g.gov.in | GIGW 3.0 & WCAG 2.1 AA",
-    tags: ["JavaScript (ES6+)", "Web Speech API", "Assistive Tech", "WCAG 2.1 AA", "GIGW 3.0", "CDN Distribution", "React", "Angular"],
-    accent: "from-[#EC4899] to-[#f472b6]",
+    role: "Senior Frontend Developer",
+    org: "NeGD, Ministry of Electronics & IT (MeitY)",
+    description:
+      "The NeGD Accessibility Widget, served from cdn.ux4g.gov.in and used by 1,500+ government applications on HTML, JS, React and Angular.",
+    metrics: [
+      { value: "1,500+", label: "Govt. apps" },
+      { value: "AA", label: "WCAG 2.1" },
+      { value: "3.0", label: "GIGW" },
+    ],
+    tags: ["JavaScript (ES6+)", "Web Speech API", "HTML5", "CSS3", "ESLint", "SonarQube", "Docker"],
+    accent: "from-[var(--primary)] to-[var(--primary-light)]",
     domain: "Accessibility",
     url: "https://www.ux4g.gov.in/",
+    preview: "/projects/ux4g-accessibility.png",
+    decisions: [
+      "Delivered it as one CDN script, so any government app (HTML, JS, React or Angular) can add it without changing its own code.",
+      "Wrote it in plain JavaScript with the browser's Web Speech API, so it doesn't depend on any single framework.",
+    ],
     highlights: [
-      "National CDN Distribution: Developed India's plug-and-play Accessibility Widget (v1.0–v3.26), distributed via CDN (cdn.ux4g.gov.in), supporting accessibility across government portals.",
-      "Floating Launcher & Components: Engineered floating accessibility launcher, modal drawer, customizable Grid/List views, and reusable UI components.",
-      "Screen Reader & Cognitive Reading: Implemented Screen Reader using Web Speech API (Text-to-Speech), Reading Guide, Reading Mask, and Focus Mode.",
-      "Visual & Contrast Controls: Developed visual accessibility controls including Dark Mode, Invert Colors, Monochrome, High/Low Saturation, and Contrast Adjustment.",
-      "Typography & Cursor Controls: Implemented Text Resizing, Line Height, Letter Spacing, Dyslexia-Friendly Fonts, and Big Cursor functionality.",
-      "Universal Navigation & Support: Integrated Highlight Links, Hide Images, Pause Animations, Voice Support, and keyboard navigation across HTML, JavaScript, React, and Angular platforms aligned with WCAG 2.1 AA and GIGW 3.0.",
+      "Launched the NeGD Accessibility Widget via CDN (cdn.ux4g.gov.in), used by 1,500+ government applications on HTML, JS, React and Angular.",
+      "Implemented text-to-speech (Web Speech API), Reading Guide, Reading Mask, Focus Mode and keyboard navigation.",
+      "Added visual controls (Dark Mode, Contrast, Text Resizing, Dyslexia-Friendly Fonts, Big Cursor, Highlight Links, Pause Animations) aligned with WCAG 2.1 AA and GIGW 3.0.",
     ],
   },
   {
-    title: "UX4G Automated UX",
-    role: "Frontend Developer",
-    org: "NeGD, Ministry of Electronics & IT (MeitY), Govt. of India",
-    description: "Web platform to automate UX, web performance, and compliance audits for government portals against GIGW (Guidelines for Indian Government Websites) and WCAG accessibility standards.",
-    impact: "Automated GIGW & WCAG Audits | Interactive Visual Analytics | Dynamic PDF Exports",
-    tags: ["Angular 16", "TypeScript", "RxJS", "Node.js", "Express", "Angular Material", "Bootstrap 5", "ApexCharts", "jsPDF", "html2canvas", "Karma/Jasmine", "Docker", "SonarQube"],
-    accent: "from-[var(--secondary)] to-[#c4b5fd]",
+    slug: "jnarddc",
+    title: "JNARDDC – Ministry of Mines",
+    role: "Senior Frontend Developer",
+    org: "Ministry of Mines, Govt. of India",
+    description:
+      "An Angular 17 platform that runs 3 portals (Citizen, Admin and CMS) from one codebase, with multi-step onboarding, NCMM incentive forms and Green Rating audit workflows.",
+    metrics: [
+      { value: "3→1", label: "Portals, one codebase" },
+      { value: "80%+", label: "Test coverage" },
+      { value: "−40%", label: "Bundle load time" },
+    ],
+    tags: ["Angular 17", "Angular Signals", "RxJS", "Angular Material", "Chart.js", "Jasmine", "Karma", "CI/CD"],
+    accent: "from-[var(--primary)] to-[var(--primary-light)]",
     domain: "GovTech",
-    url: "https://audit360.ux4g.gov.in/onboarding",
-    highlights: [
-      "Automated Auditing Platform: Engineered a web platform to automate UX, web performance, and compliance audits for government portals against GIGW (Guidelines for Indian Government Websites) and WCAG accessibility standards.",
-      "Dashboards & Visual Analytics: Architected responsive dashboards and audit workflows using Angular 16, RxJS state management, and ApexCharts for interactive visual analytics and scoring.",
-      "Real-Time Audits & Viewport Capture: Integrated RESTful APIs and real-time sockets to orchestrate single/multi-URL Lighthouse audits, compliance evaluations, and automated viewport screenshots.",
-      "Dynamic PDF Export Engine: Implemented client-side PDF export engines using jsPDF, pdf-lib, and html2canvas for dynamic, multi-page audit report downloads.",
-      "Enterprise Security & Quality Gates: Maintained enterprise-grade code quality and security using SonarQube gates, Karma/Jasmine unit tests, and Docker containerization.",
+    url: "https://nfmrecycling.jnarddc.gov.in/",
+    preview: "/projects/jnarddc.png",
+    decisions: [
+      "Kept the Citizen, Admin and CMS portals in one Angular 17 codebase, so shared components and fixes ship once instead of three times.",
+      "Lazy-loaded each portal's modules, so a citizen never downloads Admin or CMS code they will never use.",
+      "Made tests and CI/CD a release gate, so a change to shared code can't silently break one of the three portals.",
     ],
-  },
-  {
-    title: "BranchX Fintech",
-    role: "Frontend Software Developer",
-    org: "Antino Labs",
-    description: "Complete admin, merchant, and vendor panels with analytics dashboards, transaction monitoring, multi-role access control, and real-time financial reporting.",
-    impact: "50K+ monthly transactions processed | -40% bundle size",
-    tags: ["React", "TypeScript", "Redux", "Dashboards", "FinTech"],
-    accent: "from-[#f59e0b] to-[#fbbf24]",
-    domain: "FinTech",
     highlights: [
-      "Built comprehensive multi-role admin, merchant, and vendor interfaces with real-time analytics dashboards.",
-      "Engineered live transaction monitoring pipelines and automated financial settlement reporting.",
-      "Implemented strict role-based access control (RBAC) and performance optimizations reducing bundle size by 40%.",
+      "Architected an Angular 17 platform integrating 3 portals (Citizen, Admin and CMS) within a single codebase.",
+      "Built multi-step onboarding and NCMM incentive forms with Reactive FormArrays.",
+      "Delivered Green Rating audit workflows, Admin approvals and CMS.",
+      "Jasmine/Karma suites with 80%+ coverage; optimized 20+ lazy-loaded modules, cutting bundle load time by 40% and improving Core Web Vitals and Lighthouse performance.",
+      "Automated builds, testing and deployments through CI/CD pipelines for reliable releases.",
     ],
   },
 ];
 
-export default function ProjectsSection() {
-  const [selectedProject, setSelectedProject] = useState<number | null>(null);
+function hostOf(url?: string) {
+  if (!url) return "private-client-project";
+  return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+}
+
+/** Browser-window frame used for both card thumbnails and the modal preview. */
+function BrowserFrame({ url, children, compact = false }: { url?: string; children: React.ReactNode; compact?: boolean }) {
+  return (
+    <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface,#0f0f16)] shadow-[0_20px_60px_-20px_rgba(0,0,0,0.6)]">
+      <div className={`flex items-center gap-2 border-b border-[var(--border)] bg-[var(--glass-panel)] ${compact ? "px-3 py-1.5" : "px-4 py-2"}`}>
+        <span className="flex gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-[#ff5f57]" />
+          <span className="h-2 w-2 rounded-full bg-[#febc2e]" />
+          <span className="h-2 w-2 rounded-full bg-[#28c840]" />
+        </span>
+        <span className="ml-2 flex min-w-0 flex-1 items-center gap-1.5 rounded-md bg-[var(--glass-panel-hover)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+          <Lock className="h-2.5 w-2.5 shrink-0 text-[var(--accent)]" />
+          <span className="truncate">{hostOf(url)}</span>
+        </span>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function FallbackArt({ project }: { project: Project }) {
+  return (
+    <div className={`relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br ${project.accent} opacity-90`}>
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.35),transparent_55%)]" />
+      <div className="relative grid w-3/4 grid-cols-3 gap-2">
+        {project.metrics.map((m) => (
+          <div key={m.label} className="rounded-lg bg-black/30 p-2 text-center backdrop-blur-sm">
+            <p className="font-heading text-lg font-bold text-white">{m.value}</p>
+            <p className="font-mono text-[9px] uppercase tracking-wide text-white/80">{m.label}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function LivePreview({ project }: { project: Project }) {
+  const [mode, setMode] = useState<"live" | "shot">(project.embeddable ? "live" : "shot");
+  const [loaded, setLoaded] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   return (
-    <section id="projects" className="px-6 py-24">
-      <div className="mx-auto flex max-w-6xl flex-col gap-10">
-        <motion.div
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex rounded-lg border border-[var(--border)] p-0.5 font-mono text-[11px]">
+          {project.embeddable && (
+            <button
+              onClick={() => setMode("live")}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 transition-colors ${mode === "live" ? "bg-[var(--primary)] text-[var(--bg)] font-semibold" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"}`}
+            >
+              <MonitorPlay className="h-3.5 w-3.5" /> Live site
+            </button>
+          )}
+          <button
+            onClick={() => setMode("shot")}
+            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 transition-colors ${mode === "shot" ? "bg-[var(--primary)] text-[var(--bg)] font-semibold" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"}`}
+          >
+            <ImageIcon className="h-3.5 w-3.5" /> Screenshot
+          </button>
+        </div>
+        <div className="flex items-center gap-3">
+          {mode === "live" && (
+            <button
+              onClick={() => { setLoaded(false); setReloadKey((k) => k + 1); }}
+              aria-label="Reload live preview"
+              className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            >
+              <RotateCw className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      <BrowserFrame url={project.url}>
+        <div className="relative aspect-video w-full bg-white">
+          {mode === "live" && project.url ? (
+            <>
+              {!loaded && (
+                <div className="absolute inset-0 flex items-center justify-center bg-[var(--bg)]">
+                  <span className="font-mono text-xs text-[var(--text-muted)] animate-pulse">Loading {hostOf(project.url)}…</span>
+                </div>
+              )}
+              {/* Desktop-sized iframe scaled down so the site renders at its real layout */}
+              <div className="absolute inset-0 overflow-hidden">
+                <iframe
+                  key={reloadKey}
+                  src={project.url}
+                  title={`${project.title} live preview`}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+                  onLoad={() => setLoaded(true)}
+                  className="absolute left-0 top-0 h-[200%] w-[200%] origin-top-left scale-50 border-0 bg-white"
+                />
+              </div>
+            </>
+          ) : project.preview ? (
+            <Image src={project.preview} alt={`Screenshot of ${project.title}`} fill sizes="(max-width: 1024px) 100vw, 900px" className="object-cover object-top" />
+          ) : (
+            <FallbackArt project={project} />
+          )}
+        </div>
+      </BrowserFrame>
+
+      {project.url && !project.embeddable && (
+        <p className="flex items-center gap-1.5 font-mono text-[10px] text-[var(--text-muted)]">
+          <ShieldCheck className="h-3 w-3 text-[var(--accent)]" />
+          This government site doesn&apos;t allow being shown inside other websites, so this is a real screenshot of it. Use “Visit live site” to open it.
+        </p>
+      )}
+      {!project.url && (
+        <p className="font-mono text-[10px] text-[var(--text-muted)]">Private client platform: no public URL.</p>
+      )}
+    </div>
+  );
+}
+
+export default function ProjectsSection() {
+  const [selected, setSelected] = useState<number | null>(null);
+  const project = selected !== null ? projects[selected] : null;
+  const mounted = useIsClient();
+
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  // Accessible dialog: move focus inside, keep Tab inside, close on Escape, return focus on close.
+  useEffect(() => {
+    if (selected === null) return;
+    const opener = document.activeElement as HTMLElement | null;
+    const focusables = () =>
+      Array.from(
+        dialogRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])') ?? [],
+      ).filter((el) => el.getClientRects().length > 0); // skip elements hidden at this screen size
+    const t = window.setTimeout(() => dialogRef.current?.querySelector<HTMLElement>("[data-autofocus]")?.focus(), 30);
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSelected(null);
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const items = focusables();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (!dialogRef.current?.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && active === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.clearTimeout(t);
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+      opener?.focus();
+    };
+  }, [selected]);
+
+  return (
+    <section id="projects" className="px-6 py-14 md:py-16">
+      <div className="mx-auto flex max-w-7xl flex-col gap-10">
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
           className="text-center"
         >
-          <span className="section-tag">// Projects</span>
-          <h2 className="mt-6 font-heading text-4xl font-bold text-[var(--text-primary)] sm:text-5xl">
+          <h2 className="font-heading text-4xl font-bold text-[var(--text-primary)] sm:text-5xl">
             Featured Work
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-base text-[var(--text-secondary)]">
-            GovTech platforms, national accessibility systems, enterprise design systems, and fintech products built for scale.
+            Government platforms and design systems I&apos;ve built that are live in production. Open any project to see it running.
           </p>
-        </motion.div>
+        </m.div>
 
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {projects.map((project, index) => (
-            <motion.article
-              key={project.title}
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+          {projects.map((p, index) => (
+            <m.article
+              key={p.slug}
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ delay: index * 0.06, duration: 0.5 }}
-              whileHover={{ y: -6, transition: { duration: 0.2 } }}
-              onClick={() => setSelectedProject(index)}
-              className="glass group cursor-pointer rounded-2xl p-6 transition-all duration-300 hover:border-[rgba(0,212,255,0.2)] hover:shadow-[0_0_40px_rgba(0,212,255,0.08)] flex flex-col justify-between"
+              transition={{ delay: index * 0.08, duration: 0.5 }}
+              className="group relative flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(0,212,255,0.3)] hover:shadow-[0_20px_50px_-20px_rgba(0,212,255,0.25)]"
             >
-              <div>
-                <div className={`h-1 w-12 rounded-full bg-gradient-to-r ${project.accent}`} />
-
-                <div className="mt-4 flex items-start justify-between">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                    {project.domain}
+              <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${p.accent}`} />
+              <button
+                onClick={() => setSelected(index)}
+                className="flex h-full flex-col p-6 text-left"
+                aria-label={`Open ${p.title}: details and live project`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-md border border-[var(--border)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                    {p.domain}
                   </span>
-                  <div className="flex items-center gap-1.5 text-[var(--text-muted)] group-hover:text-[var(--primary)] transition-colors">
-                    <span className="text-[10px] font-mono hidden sm:inline">Details</span>
-                    <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </div>
-                </div>
-
-                <h3 className="mt-3 font-heading text-xl font-semibold text-[var(--text-primary)] leading-snug">
-                  {project.title}
-                </h3>
-                {project.org && (
-                  <p className="mt-1 font-mono text-[11px] text-[var(--text-muted)] line-clamp-1">
-                    {project.org}
-                  </p>
-                )}
-                <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)] line-clamp-3">
-                  {project.description}
-                </p>
-              </div>
-
-              <div className="mt-4 pt-3 border-t border-[var(--border)]">
-                <p className="font-mono text-xs text-[var(--primary)] line-clamp-1">
-                  ↗ {project.impact}
-                </p>
-
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {project.tags.slice(0, 4).map((tag) => (
-                    <span key={tag} className="terminal-chip text-[10px]">{tag}</span>
-                  ))}
-                  {project.tags.length > 4 && (
-                    <span className="terminal-chip text-[10px] text-[var(--text-muted)]">
-                      +{project.tags.length - 4}
+                  {p.url && (
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--accent)]">
+                      <span className="relative flex h-2 w-2">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-60" />
+                        <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />
+                      </span>
+                      Live
                     </span>
                   )}
                 </div>
-              </div>
-            </motion.article>
+
+                <h3 className="mt-5 font-heading text-xl font-semibold leading-snug text-[var(--text-primary)]">{p.title}</h3>
+                <p className="mt-1.5 text-xs text-[var(--text-muted)]">{p.org}</p>
+                <p className="mt-3 inline-flex w-fit rounded-full bg-[var(--primary-dim)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--primary)]">
+                  {p.role}
+                </p>
+
+                <p className="mt-4 line-clamp-4 text-sm leading-6 text-[var(--text-secondary)]">{p.description}</p>
+
+                <dl className="mt-5 grid grid-cols-3 gap-2 border-y border-[var(--border)] py-3">
+                  {p.metrics.map((m) => (
+                    <div key={m.label} className="flex min-w-0 flex-col-reverse">
+                      <dt className="truncate text-[10px] text-[var(--text-muted)]">{m.label}</dt>
+                      <dd className="font-heading text-base font-bold text-[var(--text-primary)]">{m.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {p.tags.slice(0, 4).map((tag) => (
+                    <span key={tag} className="terminal-chip text-[10px]">{tag}</span>
+                  ))}
+                  {p.tags.length > 4 && <span className="terminal-chip text-[10px] text-[var(--text-muted)]">+{p.tags.length - 4}</span>}
+                </div>
+
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-semibold text-[var(--primary)]">
+                  View live project
+                  <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </span>
+              </button>
+            </m.article>
           ))}
         </div>
 
-        {/* Terminal Modal */}
+        {mounted && createPortal(
         <AnimatePresence>
-          {selectedProject !== null && (
-            <motion.div
+          {project && (
+            <m.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/75 backdrop-blur-sm"
-              onClick={() => setSelectedProject(null)}
+              className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm sm:p-6"
+              onClick={() => setSelected(null)}
             >
-              <motion.div
-                initial={{ scale: 0.95, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.95, opacity: 0 }}
+              <m.div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="project-dialog-title"
+                initial={{ scale: 0.97, opacity: 0, y: 16 }}
+                animate={{ scale: 1, opacity: 1, y: 0 }}
+                exit={{ scale: 0.97, opacity: 0, y: 16 }}
+                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
                 onClick={(e) => e.stopPropagation()}
-                className="terminal-window w-full max-w-2xl max-h-[88vh] flex flex-col shadow-2xl"
+                className="flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl"
               >
-                <div className="terminal-header justify-between shrink-0">
-                  <div className="flex items-center gap-2">
-                    <span className="terminal-dot bg-[#ff5f57]" />
-                    <span className="terminal-dot bg-[#febc2e]" />
-                    <span className="terminal-dot bg-[#28c840]" />
-                  </div>
-                  <span className="font-mono text-xs text-[var(--text-muted)]">
-                    {projects[selectedProject].title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.sh
-                  </span>
-                  <button
-                    onClick={() => setSelectedProject(null)}
-                    aria-label="Close project details"
-                    className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors p-1"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-
-                <div className="relative z-10 px-5 sm:px-6 py-5 font-mono text-sm space-y-4 overflow-y-auto">
-                  <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
-                    <p className="text-[var(--accent)]">
-                      $ cat /projects/{projects[selectedProject].title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}/manifest.json
-                    </p>
-                    <span className="text-[var(--primary)] font-mono shrink-0">STATUS: 200 OK</span>
-                  </div>
-
-                  <div className="border-t border-[var(--border)] pt-3 space-y-3">
-                    <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
-                      <p className="text-[var(--text-primary)] font-heading font-bold text-xl" style={{ fontFamily: "Sora" }}>
-                        {projects[selectedProject].title}
-                      </p>
-                      {projects[selectedProject].role && (
-                        <span className="text-xs text-[var(--secondary)] font-mono">
-                          {projects[selectedProject].role}
+                {/* Header */}
+                <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--border)] px-5 py-4 sm:px-6">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 id="project-dialog-title" className="font-heading text-lg font-bold text-[var(--text-primary)] sm:text-xl">{project.title}</h3>
+                      {project.url && (
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(52,211,153,0.35)] bg-[rgba(52,211,153,0.1)] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--accent)]">
+                          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--accent)]" />
+                          Live in production
                         </span>
                       )}
                     </div>
-
-                    {projects[selectedProject].org && (
-                      <p className="text-xs text-[var(--text-muted)] font-mono">
-                        // {projects[selectedProject].org}
-                      </p>
-                    )}
-
-                    <p className="text-[var(--text-secondary)] text-xs leading-relaxed font-sans">
-                      {projects[selectedProject].description}
+                    <p className="mt-1 text-sm text-[var(--text-muted)]">
+                      <span className="font-medium text-[var(--primary)]">{project.role}</span> · {project.org}
                     </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {project.url && (
+                      <a
+                        href={project.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="hidden items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 py-2 text-xs font-semibold text-[var(--bg)] transition-opacity hover:opacity-90 sm:inline-flex"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /> Visit live site
+                        <span className="sr-only"> (opens in a new tab)</span>
+                      </a>
+                    )}
+                    <button
+                      data-autofocus
+                      onClick={() => setSelected(null)}
+                      aria-label="Close project details"
+                      className="rounded-lg border border-[var(--border)] p-2 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
 
-                    <div className="rounded-lg bg-[rgba(0,212,255,0.06)] border border-[rgba(0,212,255,0.2)] px-3 py-2 text-xs text-[var(--primary)] flex flex-wrap items-center justify-between gap-2">
-                      <span className="flex items-center gap-1.5">
-                        <Sparkles className="h-3.5 w-3.5 text-[var(--accent)] shrink-0" />
-                        Impact: {projects[selectedProject].impact}
-                      </span>
-                      {projects[selectedProject].url && (
+                <div className="overflow-y-auto">
+                  <div className="px-5 pt-5 sm:px-6">
+                    <LivePreview key={project.slug} project={project} />
+                  </div>
+
+                  <div className="grid gap-6 px-5 py-5 sm:px-6 md:grid-cols-[1.4fr_1fr]">
+                    <div>
+                      <p className="text-sm leading-7 text-[var(--text-secondary)]">{project.description}</p>
+                      <p className="mt-6 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+                        <Sparkles className="h-3.5 w-3.5 text-[var(--primary)]" /> What I built
+                      </p>
+                      <ul className="mt-3 space-y-2.5 text-sm text-[var(--text-secondary)]">
+                        {project.highlights.map((h) => (
+                          <li key={h} className="flex items-start gap-2.5 leading-6">
+                            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--primary)]" />
+                            <span>{h}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <p className="mt-6 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+                        <Lightbulb className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" /> Key decisions
+                      </p>
+                      <ul className="mt-3 space-y-2.5 text-sm text-[var(--text-secondary)]">
+                        {project.decisions.map((d) => (
+                          <li key={d} className="rounded-lg border-l-2 border-[var(--primary)] bg-[var(--glass-panel)] py-2 pl-3 pr-2 leading-6">
+                            {d}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="space-y-6">
+                      <div className="grid grid-cols-3 gap-2">
+                        {project.metrics.map((m) => (
+                          <div key={m.label} className="rounded-xl border border-[var(--border)] bg-[var(--glass-panel)] px-2 py-3 text-center">
+                            <p className="font-heading text-lg font-bold text-[var(--text-primary)]">{m.value}</p>
+                            <p className="mt-0.5 text-[10px] leading-tight text-[var(--text-muted)]">{m.label}</p>
+                          </div>
+                        ))}
+                      </div>
+                      {project.links && project.links.length > 0 && (
+                        <div>
+                          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">Explore</p>
+                          <ul className="space-y-2">
+                            {project.links.map((l) => (
+                              <li key={l.url}>
+                                <a
+                                  href={l.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--glass-panel)] px-3 py-2.5 text-sm text-[var(--text-primary)] transition-colors hover:border-[rgba(0,212,255,0.35)]"
+                                >
+                                  <span>{l.label}</span>
+                                  <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--primary)]" aria-hidden="true" />
+                                  <span className="sr-only"> (opens in a new tab)</span>
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      <div>
+                        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">Tech stack</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {project.tags.map((tag) => (
+                            <span key={tag} className="terminal-chip text-xs">{tag}</span>
+                          ))}
+                        </div>
+                      </div>
+                      {project.url && (
                         <a
-                          href={projects[selectedProject].url}
+                          href={project.url}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs text-[var(--accent)] hover:underline shrink-0 font-medium ml-auto"
+                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 py-2.5 text-sm font-semibold text-[var(--bg)] sm:hidden"
                         >
-                          <ExternalLink className="h-3.5 w-3.5" />
-                          Visit Live
+                          <ExternalLink className="h-4 w-4" /> Visit live site
                         </a>
                       )}
                     </div>
-
-                    {projects[selectedProject].highlights && projects[selectedProject].highlights!.length > 0 && (
-                      <div className="space-y-2 pt-2">
-                        <p className="text-xs text-[var(--text-primary)] font-semibold uppercase tracking-wider font-mono">
-                          Key Architecture & Impact Highlights:
-                        </p>
-                        <ul className="space-y-2 text-xs text-[var(--text-secondary)] font-sans">
-                          {projects[selectedProject].highlights!.map((highlight, i) => (
-                            <li key={i} className="flex items-start gap-2 leading-relaxed">
-                              <span className="text-[var(--accent)] font-mono shrink-0 mt-0.5">▹</span>
-                              <span>{highlight}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    <div className="pt-2">
-                      <p className="text-xs text-[var(--text-muted)] font-mono mb-2">// Tech Stack & Ecosystem</p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {projects[selectedProject].tags.map((tag) => (
-                          <span key={tag} className="terminal-chip text-xs">{tag}</span>
-                        ))}
-                      </div>
-                    </div>
                   </div>
                 </div>
-              </motion.div>
-            </motion.div>
+              </m.div>
+            </m.div>
           )}
-        </AnimatePresence>
+        </AnimatePresence>,
+          document.body,
+        )}
       </div>
     </section>
   );

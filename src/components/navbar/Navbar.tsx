@@ -1,17 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X, Github, Linkedin, Mail, MessageCircle } from "lucide-react";
+import { AnimatePresence, m } from "framer-motion";
+import { Menu, X, Mail, MessageCircle } from "lucide-react";
+import { SiGithub as Github } from "react-icons/si";
+import { FaLinkedin as Linkedin } from "react-icons/fa";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 const navLinks = [
   { label: "Home", href: "#top" },
   { label: "About", href: "#about" },
-  { label: "Skills", href: "#skills" },
   { label: "Experience", href: "#experience" },
-  { label: "Education", href: "#education" },
   { label: "Projects", href: "#projects" },
+  { label: "Skills", href: "#skills" },
+  { label: "Workflow", href: "#ai" },
+  { label: "Education", href: "#education" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -27,14 +30,14 @@ export default function Navbar() {
   }, []);
 
   return (
-    <motion.header
+    <m.header
       initial={{ y: -40, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.5 }}
       className="fixed inset-x-0 top-0 z-50 px-4 py-3"
     >
       <nav
-        className={`mx-auto flex max-w-6xl items-center justify-between rounded-2xl px-5 py-3 transition-all duration-300 ${isScrolled ? "glass-strong shadow-lg shadow-black/20" : "bg-transparent"
+        className={`mx-auto flex max-w-6xl items-center justify-between rounded-2xl px-5 py-3 transition-all duration-300 ${isScrolled ? "glass-strong backdrop-blur-xl shadow-lg shadow-black/30" : "bg-transparent"
           }`}
       >
         {/* Logo */}
@@ -100,7 +103,7 @@ export default function Navbar() {
       {/* Mobile Menu */}
       <AnimatePresence>
         {isOpen && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
@@ -115,9 +118,9 @@ export default function Navbar() {
                 </a>
               ))}
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
-    </motion.header>
+    </m.header>
   );
 }

@@ -1,20 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { Check } from "lucide-react";
 
 import {
   SiAngular, SiReact, SiNextdotjs, SiJavascript, SiTypescript,
   SiRedux, SiRxdb, SiWebpack, SiVite, SiBabel,
-  SiJest, SiTestinglibrary, SiJasmine,
-  SiFigma, SiNpm, SiGit, SiGithubcopilot, SiOpenai,
+  SiJest, SiJasmine, SiVitest, SiChartdotjs, SiSocketdotio, SiGithubactions, SiClaude, SiGooglegemini,
+  SiFigma, SiNpm, SiGit, SiGithubcopilot, SiNodedotjs, SiExpress, SiMongodb,
   SiDocker, SiStorybook,
   SiHtml5, SiCss, SiTailwindcss, SiBootstrap, SiPrimeng,
   SiJenkins, SiJira, SiBitbucket, SiGitlab, SiGithub,
 } from "react-icons/si";
 import { VscVscode, VscTerminalBash } from "react-icons/vsc";
-import { TbBrandGoogle, TbAccessible, TbPalette, TbComponents, TbBrandFramerMotion, TbGitBranch, TbRefresh } from "react-icons/tb";
+import { TbAccessible, TbComponents, TbBrandFramerMotion, TbGitBranch, TbRefresh, TbTheater, TbChartPie, TbPlugConnected, TbCursorText, TbBolt } from "react-icons/tb";
 
 type SkillItem = {
   name: string;
@@ -31,6 +31,7 @@ const skillCategories: { key: string; label: string; items: SkillItem[] }[] = [
       { name: "Next.js", icon: <SiNextdotjs color="#ffffff" className="h-5 w-5" /> },
       { name: "JavaScript", icon: <SiJavascript color="#F7DF1E" className="h-5 w-5" /> },
       { name: "TypeScript", icon: <SiTypescript color="#3178C6" className="h-5 w-5" /> },
+      { name: "HTML5 / CSS3 / SCSS", icon: <SiHtml5 color="#E34F26" className="h-5 w-5" /> },
     ],
   },
   {
@@ -41,7 +42,9 @@ const skillCategories: { key: string; label: string; items: SkillItem[] }[] = [
       { name: "CSS3", icon: <SiCss color="#1572B6" className="h-5 w-5" /> },
       { name: "TailwindCSS", icon: <SiTailwindcss color="#06B6D4" className="h-5 w-5" /> },
       { name: "Bootstrap", icon: <SiBootstrap color="#7952B3" className="h-5 w-5" /> },
-      { name: "UX4G", icon: <TbComponents color="#00d4ff" className="h-5 w-5" /> },
+      { name: "UX4G Design System", icon: <TbComponents color="#00d4ff" className="h-5 w-5" /> },
+      { name: "Design Tokens", icon: <TbComponents color="#a78bfa" className="h-5 w-5" /> },
+      { name: "WCAG 2.1 AA / GIGW 3.0", icon: <TbAccessible color="#34D399" className="h-5 w-5" /> },
       { name: "Angular Material", icon: <SiAngular color="#3F51B5" className="h-5 w-5" /> },
       { name: "PrimeNG", icon: <SiPrimeng color="#DD0031" className="h-5 w-5" /> },
     ],
@@ -51,7 +54,7 @@ const skillCategories: { key: string; label: string; items: SkillItem[] }[] = [
     label: "State Management",
     items: [
       { name: "Redux Toolkit", icon: <SiRedux color="#764ABC" className="h-5 w-5" /> },
-      { name: "Context API", icon: <SiReact color="#61DAFB" className="h-5 w-5" /> },
+      { name: "Angular Signals", icon: <SiAngular color="#DD0031" className="h-5 w-5" /> },
       { name: "RxJS", icon: <SiRxdb color="#B7178C" className="h-5 w-5" /> },
       { name: "NgRx", icon: <SiAngular color="#BA2BD2" className="h-5 w-5" /> },
     ],
@@ -67,12 +70,26 @@ const skillCategories: { key: string; label: string; items: SkillItem[] }[] = [
     ],
   },
   {
+    key: "data",
+    label: "APIs & Data Viz",
+    items: [
+      { name: "RESTful APIs", icon: <TbPlugConnected color="#34D399" className="h-5 w-5" /> },
+      { name: "WebSockets", icon: <SiSocketdotio color="#ffffff" className="h-5 w-5" /> },
+      { name: "Chart.js", icon: <SiChartdotjs color="#FF6384" className="h-5 w-5" /> },
+      { name: "ApexCharts", icon: <TbChartPie color="#008FFB" className="h-5 w-5" /> },
+      { name: "Auth & RBAC", icon: <TbAccessible color="#f59e0b" className="h-5 w-5" /> },
+    ],
+  },
+  {
     key: "testing",
     label: "Testing",
     items: [
       { name: "Unit Testing", icon: <Check color="#34D399" className="h-5 w-5" /> },
       { name: "Jasmine", icon: <SiJasmine color="#8A4182" className="h-5 w-5" /> },
       { name: "Karma", icon: <SiAngular color="#56C5A0" className="h-5 w-5" /> },
+      { name: "Jest", icon: <SiJest color="#C21325" className="h-5 w-5" /> },
+      { name: "Vitest", icon: <SiVitest color="#6E9F18" className="h-5 w-5" /> },
+      { name: "Playwright", icon: <TbTheater color="#2EAD33" className="h-5 w-5" /> },
       { name: "SonarQube", icon: <TbBrandFramerMotion color="#f37021" className="h-5 w-5" /> },
     ],
   },
@@ -91,10 +108,21 @@ const skillCategories: { key: string; label: string; items: SkillItem[] }[] = [
     key: "ai",
     label: "AI Tools",
     items: [
+      { name: "MCP (Model Context Protocol)", icon: <VscTerminalBash color="#00d4ff" className="h-5 w-5" /> },
+      { name: "Claude API / Claude Code", icon: <SiClaude color="#D97757" className="h-5 w-5" /> },
       { name: "GitHub Copilot", icon: <SiGithubcopilot color="#ffffff" className="h-5 w-5" /> },
-      { name: "Claude", icon: <VscTerminalBash color="#D97757" className="h-5 w-5" /> },
-      { name: "OpenAI Codex", icon: <SiOpenai color="#412991" className="h-5 w-5" /> },
-      { name: "Gemini", icon: <TbBrandGoogle color="#4285F4" className="h-5 w-5" /> },
+      { name: "Cursor", icon: <TbCursorText color="#ffffff" className="h-5 w-5" /> },
+      { name: "OpenAI / Gemini APIs", icon: <SiGooglegemini color="#8E75B2" className="h-5 w-5" /> },
+      { name: "LLM Tool Calling", icon: <TbBolt color="#f59e0b" className="h-5 w-5" /> },
+    ],
+  },
+  {
+    key: "backend",
+    label: "Backend (familiar)",
+    items: [
+      { name: "Node.js", icon: <SiNodedotjs color="#5FA04E" className="h-5 w-5" /> },
+      { name: "Express.js", icon: <SiExpress color="currentColor" className="h-5 w-5" /> },
+      { name: "MongoDB", icon: <SiMongodb color="#47A248" className="h-5 w-5" /> },
     ],
   },
   {
@@ -103,6 +131,7 @@ const skillCategories: { key: string; label: string; items: SkillItem[] }[] = [
     items: [
       { name: "Jenkins", icon: <SiJenkins color="#D24939" className="h-5 w-5" /> },
       { name: "Docker", icon: <SiDocker color="#2496ED" className="h-5 w-5" /> },
+      { name: "GitHub Actions", icon: <SiGithubactions color="#2088FF" className="h-5 w-5" /> },
       { name: "Jira", icon: <SiJira color="#0052CC" className="h-5 w-5" /> },
       { name: "Agile Methodology", icon: <TbRefresh color="#34D399" className="h-5 w-5" /> },
       { name: "SDLC", icon: <TbGitBranch color="#A78BFA" className="h-5 w-5" /> },
@@ -119,25 +148,24 @@ export default function SkillsSection() {
   const active = skillCategories.find((c) => c.key === activeKey) ?? skillCategories[0];
 
   return (
-    <section id="skills" className="px-6 py-24">
+    <section id="skills" className="px-6 py-14 md:py-16">
       <div className="mx-auto flex max-w-6xl flex-col gap-10">
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
           className="text-center"
         >
-          <span className="section-tag">// Skills</span>
-          <h2 className="mt-6 font-heading text-4xl font-bold text-[var(--text-primary)] sm:text-5xl">
-            Technologies I Master
+          <h2 className="font-heading text-4xl font-bold text-[var(--text-primary)] sm:text-5xl">
+            Skills
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-base text-[var(--text-secondary)]">
-            Government Design Systems • Accessibility Engineering • Enterprise UX • Component Libraries • Design Tokens • Frontend Architecture
+            The tools I use day to day, grouped by area.
           </p>
-        </motion.div>
+        </m.div>
 
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -149,7 +177,7 @@ export default function SkillsSection() {
               <span className="terminal-dot bg-[#febc2e]" />
               <span className="terminal-dot bg-[#28c840]" />
             </div>
-            <span className="font-mono text-xs text-[var(--text-muted)]">nitesh@dev ~ skills</span>
+            <span className="font-mono text-xs text-[var(--text-muted)]">Skills</span>
             <span className="w-16" />
           </div>
 
@@ -170,12 +198,9 @@ export default function SkillsSection() {
               ))}
             </div>
 
-            <p className="font-mono text-xs text-[var(--accent)] mb-4">
-              $ apt list --installed | grep {active.label.toLowerCase().replace(/\s+/g, "-")}
-            </p>
 
             <AnimatePresence mode="wait">
-              <motion.div
+              <m.div
                 key={active.key}
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -184,7 +209,7 @@ export default function SkillsSection() {
                 className="space-y-2"
               >
                 {active.items.map((item, i) => (
-                  <motion.div
+                  <m.div
                     key={item.name}
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -194,14 +219,12 @@ export default function SkillsSection() {
                     {/* Colorful icon */}
                     <span className="flex-shrink-0">{item.icon}</span>
                     <span className="font-mono text-sm text-[var(--text-primary)]">{item.name}</span>
-                    <Check className="h-4 w-4 text-[var(--accent)] ml-auto" />
-                    <span className="font-mono text-[10px] text-[var(--text-muted)]">installed</span>
-                  </motion.div>
+                  </m.div>
                 ))}
-              </motion.div>
+              </m.div>
             </AnimatePresence>
           </div>
-        </motion.div>
+        </m.div>
       </div>
     </section>
   );

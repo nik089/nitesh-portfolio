@@ -10,10 +10,10 @@ export const socialLinks = [
 
 export const contact = {
   heading: "Let's Connect",
-  subheading: "Have a project in mind? Let's build something clear, scalable, and meaningful together.",
+  subheading: "Hiring for a senior frontend role, or have a project in mind? I'd love to hear from you.",
   email: "nikyadav085@gmail.com",
   phone: "+91 9457181747",
-  location: "Delhi, India",
+  location: "Noida, India",
   github: "github.com/nik089",
   linkedin: "linkedin.com/in/niteshydv7",
 };

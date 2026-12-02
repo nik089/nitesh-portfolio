@@ -1,8 +1,14 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
-import { Check, Github, Linkedin, Mail, MapPin, Send, Download, MessageCircle, AlertCircle, RefreshCw } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { m } from "framer-motion";
+import { Check, Mail, MapPin, Send, Download, MessageCircle, AlertCircle, RefreshCw } from "lucide-react";
+import { SiGithub as Github } from "react-icons/si";
+import { FaLinkedin as Linkedin } from "react-icons/fa";
+import { checkEmailSyntax } from "@/lib/email-validation";
+import Toast, { type ToastData } from "@/components/ui/Toast";
+
+type EmailStatus = "idle" | "checking" | "valid" | "invalid";
 
 // Web3Forms access key — get yours free at https://web3forms.com
 const WEB3FORMS_ACCESS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY || "YOUR_ACCESS_KEY_HERE";
@@ -10,11 +16,49 @@ const WEB3FORMS_ACCESS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY || "YOUR_ACCE
 export default function ContactSection() {
   const [formState, setFormState] = useState({ name: "", email: "", message: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [error, setError] = useState("");
+  const [toast, setToast] = useState<ToastData | null>(null);
+  const showToast = (t: Omit<ToastData, "id">) => setToast({ ...t, id: Date.now() });
+  const closeToast = useCallback(() => setToast(null), []);
   const [captchaInput, setCaptchaInput] = useState("");
   const [isCaptchaValid, setIsCaptchaValid] = useState(false);
   const [captchaError, setCaptchaError] = useState("");
+  const [emailStatus, setEmailStatus] = useState<EmailStatus>("idle");
+  const [emailError, setEmailError] = useState("");
+  const [emailSuggestion, setEmailSuggestion] = useState("");
+
+  /** Returns the cleaned email if it passes every check, otherwise null (and shows why). */
+  const validateEmail = async (raw: string): Promise<string | null> => {
+    setEmailSuggestion("");
+    const local = checkEmailSyntax(raw);
+    if (!local.ok) {
+      setEmailStatus("invalid");
+      setEmailError(local.reason);
+      setEmailSuggestion(local.suggestion ?? "");
+      return null;
+    }
+    setEmailStatus("checking");
+    setEmailError("");
+    try {
+      const res = await fetch("/api/validate-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: local.email }),
+      });
+      const result = (await res.json()) as { ok: boolean; email?: string; reason?: string; suggestion?: string };
+      if (!result.ok) {
+        setEmailStatus("invalid");
+        setEmailError(result.reason || "Please check your email address.");
+        setEmailSuggestion(result.suggestion ?? "");
+        return null;
+      }
+      setEmailStatus("valid");
+      return result.email ?? local.email;
+    } catch {
+      // Validation service unreachable: the local checks already passed, so let a real person through.
+      setEmailStatus("valid");
+      return local.email;
+    }
+  };
 
   // Dynamically import and load captcha (canvas-based, needs DOM)
   useEffect(() => {
@@ -52,7 +96,14 @@ export default function ContactSection() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setError("");
+
+    const checkedEmail = await validateEmail(formState.email);
+    if (!checkedEmail) {
+      setIsSubmitting(false);
+      showToast({ type: "error", title: "Please check your email address", message: "Use a real email so I can reply to you." });
+      document.getElementById("contact-email")?.focus();
+      return;
+    }
 
     try {
       const response = await fetch("https://api.web3forms.com/submit", {
@@ -64,7 +115,7 @@ export default function ContactSection() {
         body: JSON.stringify({
           access_key: WEB3FORMS_ACCESS_KEY,
           name: formState.name,
-          email: formState.email,
+          email: checkedEmail,
           message: formState.message,
           subject: `Portfolio Contact: ${formState.name}`,
           from_name: "Portfolio Contact Form",
@@ -74,25 +125,26 @@ export default function ContactSection() {
       const result = await response.json();
 
       if (result.success) {
-        setIsSubmitted(true);
+        showToast({ type: "success", title: "Message sent!", message: "Thanks for reaching out. I'll get back to you soon." });
         setFormState({ name: "", email: "", message: "" });
-        setCaptchaInput("");
-        setIsCaptchaValid(false);
+        setEmailStatus("idle");
         reloadCaptcha();
-        setTimeout(() => setIsSubmitted(false), 4000);
       } else {
-        setError(result.message || "Something went wrong. Please try again.");
+        showToast({
+          type: "error",
+          title: "Message not sent",
+          message: "Something went wrong on my side. Please try again, or email me at nikyadav085@gmail.com.",
+        });
       }
     } catch {
       // Fallback to mailto if Web3Forms API fails
-      const mailtoUrl = `mailto:nikyadav085@gmail.com?subject=${encodeURIComponent(`Portfolio Contact from ${formState.name}`)}&body=${encodeURIComponent(`Name: ${formState.name}\nEmail: ${formState.email}\n\nMessage:\n${formState.message}`)}`;
+      const mailtoUrl = `mailto:nikyadav085@gmail.com?subject=${encodeURIComponent(`Portfolio Contact from ${formState.name}`)}&body=${encodeURIComponent(`Name: ${formState.name}\nEmail: ${checkedEmail}\n\nMessage:\n${formState.message}`)}`;
       window.location.href = mailtoUrl;
-      setIsSubmitted(true);
-      setFormState({ name: "", email: "", message: "" });
-      setCaptchaInput("");
-      setIsCaptchaValid(false);
-      reloadCaptcha();
-      setTimeout(() => setIsSubmitted(false), 4000);
+      showToast({
+        type: "info",
+        title: "Opening your email app",
+        message: "The form couldn't reach the server, so your message was moved into a new email for you to send.",
+      });
     }
 
     setIsSubmitting(false);
@@ -106,22 +158,21 @@ export default function ContactSection() {
   };
 
   return (
-    <section id="contact" className="px-6 py-24">
+    <section id="contact" className="px-6 py-14 md:py-16">
       <div className="mx-auto flex max-w-4xl flex-col items-center gap-10">
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           className="text-center"
         >
-          <span className="section-tag">// Contact</span>
-          <h2 className="mt-6 font-heading text-4xl font-bold text-[var(--text-primary)] sm:text-5xl">
+          <h2 className="font-heading text-4xl font-bold text-[var(--text-primary)] sm:text-5xl">
             Let&apos;s Connect
           </h2>
           <p className="mt-4 text-base text-[var(--text-secondary)]">
-            Have a project in mind? Let&apos;s build something scalable and meaningful together.
+            Hiring for a senior frontend role, or have a project in mind? I&apos;d love to hear from you.
           </p>
-        </motion.div>
+        </m.div>
 
         {/* Quick links */}
         <div className="flex flex-wrap items-center justify-center gap-3">
@@ -139,15 +190,15 @@ export default function ContactSection() {
             <Linkedin className="h-3.5 w-3.5 text-[#0077b5]" />LinkedIn
           </a>
           <span className="terminal-chip">
-            <MapPin className="h-3.5 w-3.5 text-[var(--accent)]" />Delhi, India
+            <MapPin className="h-3.5 w-3.5 text-[var(--accent)]" />Noida, India
           </span>
-          <a href="/nitesh_resume.pdf" download="Nitesh_Yadav_Resume.pdf" className="terminal-chip hover:border-[rgba(52,211,153,0.3)]">
+          <a href="/Nitesh_Yadav_Senior_Frontend_Developer.pdf" download="Nitesh_Yadav_Senior_Frontend_Developer.pdf" className="terminal-chip hover:border-[rgba(52,211,153,0.3)]">
             <Download className="h-3.5 w-3.5 text-[var(--accent)]" />Resume
           </a>
         </div>
 
         {/* Terminal Contact Form */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -159,15 +210,14 @@ export default function ContactSection() {
               <span className="terminal-dot bg-[#febc2e]" />
               <span className="terminal-dot bg-[#28c840]" />
             </div>
-            <span className="font-mono text-xs text-[var(--text-muted)]">send_message.sh</span>
+            <span className="font-mono text-xs text-[var(--text-muted)]">Send a message</span>
             <span className="w-12" />
           </div>
 
           <form onSubmit={handleSubmit} className="relative z-10 space-y-5 px-5 py-6">
-            <p className="font-mono text-xs text-[var(--accent)]">$ send-message --to nitesh@nikyadav085@gmail.com</p>
 
             <div>
-              <label className="block font-mono text-xs text-[var(--text-secondary)] mb-2">$ name:</label>
+              <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">Name</label>
               <input
                 type="text"
                 required
@@ -179,19 +229,64 @@ export default function ContactSection() {
             </div>
 
             <div>
-              <label className="block font-mono text-xs text-[var(--text-secondary)] mb-2">$ email:</label>
+              <label htmlFor="contact-email" className="block text-sm font-medium text-[var(--text-secondary)] mb-2">Email</label>
               <input
+                id="contact-email"
                 type="email"
                 required
+                autoComplete="email"
                 value={formState.email}
-                onChange={(e) => setFormState((s) => ({ ...s, email: e.target.value }))}
+                onChange={(e) => {
+                  setFormState((s) => ({ ...s, email: e.target.value }));
+                  if (emailStatus !== "idle") {
+                    setEmailStatus("idle");
+                    setEmailError("");
+                    setEmailSuggestion("");
+                  }
+                }}
+                onBlur={(e) => {
+                  if (e.target.value.trim()) void validateEmail(e.target.value);
+                }}
+                aria-invalid={emailStatus === "invalid"}
+                aria-describedby="contact-email-status"
                 placeholder="your@email.com"
-                className="w-full rounded-lg border border-[var(--border)] bg-[var(--glass-panel)] px-4 py-3 font-mono text-sm text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] focus:border-[rgba(0,212,255,0.3)]"
+                className={`w-full rounded-lg border bg-[var(--glass-panel)] px-4 py-3 font-mono text-sm text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] ${
+                  emailStatus === "invalid"
+                    ? "border-[#f87171] focus:border-[#f87171]"
+                    : emailStatus === "valid"
+                      ? "border-[rgba(52,211,153,0.5)] focus:border-[rgba(52,211,153,0.7)]"
+                      : "border-[var(--border)] focus:border-[rgba(0,212,255,0.3)]"
+                }`}
               />
+              <div id="contact-email-status" aria-live="polite" className="mt-1.5 min-h-[1.25rem] text-xs">
+                {emailStatus === "checking" && <span className="text-[var(--text-muted)]">Checking email…</span>}
+                {emailStatus === "valid" && (
+                  <span className="inline-flex items-center gap-1 text-[var(--accent)]">
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" /> Email looks good
+                  </span>
+                )}
+                {emailStatus === "invalid" && (
+                  <span className="inline-flex flex-wrap items-center gap-1 text-[#f87171]">
+                    <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" /> {emailError}
+                    {emailSuggestion && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFormState((s) => ({ ...s, email: emailSuggestion }));
+                          void validateEmail(emailSuggestion);
+                        }}
+                        className="font-semibold text-[var(--primary)] underline underline-offset-2"
+                      >
+                        Use {emailSuggestion}?
+                      </button>
+                    )}
+                  </span>
+                )}
+              </div>
             </div>
 
             <div>
-              <label className="block font-mono text-xs text-[var(--text-secondary)] mb-2">$ message:</label>
+              <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">Message</label>
               <textarea
                 required
                 rows={5}
@@ -202,15 +297,9 @@ export default function ContactSection() {
               />
             </div>
 
-            {error && (
-              <div className="flex items-center gap-2 text-xs text-red-400">
-                <AlertCircle className="h-3.5 w-3.5" />{error}
-              </div>
-            )}
-
             {/* CAPTCHA */}
             <div className="space-y-2">
-              <label className="block font-mono text-xs text-[var(--text-secondary)] mb-2">$ verify --human:</label>
+              <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">Verify you&apos;re human</label>
               <div className="flex items-center gap-3">
                 <div className="captcha-container rounded-lg border border-[var(--border)] bg-[var(--glass-panel-hover)] px-3 py-2 [&_canvas]:!rounded [&_canvas]:!bg-transparent" id="captcha-wrapper">
                   <div id="reload_href" style={{ display: "none" }} />
@@ -248,29 +337,28 @@ export default function ContactSection() {
             <div className="flex flex-col gap-3 sm:flex-row">
               <button
                 type="submit"
-                disabled={isSubmitting || !isCaptchaValid}
-                className="magnetic-btn flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--primary)] to-[var(--primary-light)] px-6 py-3.5 font-mono text-sm font-semibold text-[var(--bg)] disabled:opacity-60"
+                disabled={isSubmitting || !isCaptchaValid || emailStatus === "invalid" || emailStatus === "checking"}
+                className="magnetic-btn flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--primary)] to-[var(--primary-light)] px-6 py-3.5 text-sm font-semibold text-[var(--bg)] disabled:opacity-60"
               >
-                {isSubmitted ? (
-                  <><Check className="h-4 w-4" />Message Sent Successfully!</>
-                ) : isSubmitting ? (
+                {isSubmitting ? (
                   <><Send className="h-4 w-4 animate-pulse" />Sending...</>
                 ) : (
-                  <><Send className="h-4 w-4" />$ ./send-email</>
+                  <><Send className="h-4 w-4" />Send message</>
                 )}
               </button>
 
               <button
                 type="button"
                 onClick={handleWhatsApp}
-                className="magnetic-btn flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-6 py-3.5 font-mono text-sm font-semibold text-white shadow-[0_0_20px_rgba(37,211,102,0.2)]"
+                className="magnetic-btn flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_0_20px_rgba(37,211,102,0.2)]"
               >
                 <MessageCircle className="h-4 w-4" />
                 WhatsApp
               </button>
             </div>
           </form>
-        </motion.div>
+        </m.div>
+        <Toast toast={toast} onClose={closeToast} />
       </div>
     </section>
   );

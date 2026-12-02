@@ -8,10 +8,10 @@
   --bg: #ffffff;
   --surface: #f8fafc;
   --surface-elevated: #f1f5f9;
-  --primary: #0284c7;
+  --primary: #0369a1;
   --primary-light: #38bdf8;
   --primary-dim: rgba(2, 132, 199, 0.15);
-  --secondary: #7c3aed;
+  --secondary: #0369a1;
   --accent: #059669;
   --text-primary: #0f172a;
   --text-secondary: #334155;
@@ -39,11 +39,11 @@
   --primary: #00d4ff;
   --primary-light: #7dd3fc;
   --primary-dim: rgba(0, 212, 255, 0.15);
-  --secondary: #a78bfa;
+  --secondary: #7dd3fc;
   --accent: #34d399;
   --text-primary: #f1f5f9;
   --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  --text-muted: #8391a7;
   --border: rgba(255, 255, 255, 0.06);
   --glow: rgba(0, 212, 255, 0.3);
 
@@ -76,7 +76,7 @@ body {
   overflow-x: hidden;
   background: var(--bg);
   color: var(--text-primary);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
 }
 
 ::selection {
@@ -110,15 +110,15 @@ body {
 .glass {
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px); /* standard last so the minifier keeps it */
 }
 
 .glass-strong {
   background: var(--glass-strong-bg);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px); /* standard last so the minifier keeps it */
 }
 
 /* Terminal */
@@ -243,9 +243,7 @@ body {
 
 /* Aurora gradient */
 .aurora {
-  background: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(0, 212, 255, 0.12), transparent),
-              radial-gradient(ellipse 60% 40% at 80% 50%, rgba(167, 139, 250, 0.08), transparent),
-              radial-gradient(ellipse 50% 30% at 20% 80%, rgba(52, 211, 153, 0.06), transparent);
+  background: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(0, 212, 255, 0.10), transparent);
 }
 
 /* Glow card hover */
@@ -332,4 +330,41 @@ body {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ---------- AI accents ---------- */
+.gradient-text {
+  background: linear-gradient(100deg, var(--primary) 0%, var(--primary-light) 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient-shift 8s ease infinite;
+}
+
+@keyframes gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes flow-dot {
+  0% { left: 0%; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+.flow-dot {
+  position: absolute;
+  top: 50%;
+  height: 6px;
+  width: 6px;
+  margin-top: -3px;
+  border-radius: 9999px;
+  background: var(--primary);
+  box-shadow: 0 0 12px var(--primary);
+  animation: flow-dot 2.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gradient-text, .flow-dot { animation: none; }
 }

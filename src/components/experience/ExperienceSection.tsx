@@ -1,63 +1,49 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { Building2, MapPin, ChevronDown } from "lucide-react";
 
 const journey = [
   {
     period: "Jun 2025 - Present",
-    title: "Senior Frontend Engineer (SDE-II)",
-    org: "Netoyed",
-    location: "India",
-    summary: "Leading UX4G Design System development for Government of India initiatives. Architecting accessibility-first platforms, design token infrastructure, and enterprise-grade component ecosystems for multi-ministry digital products.",
+    title: "Senior Frontend Developer",
+    level: "SDE-II",
+    org: "Netoyed (Grapes Telecom) · Client: NeGD",
+    location: "Noida, India",
+    summary: "Frontend work on Government of India digital services for the National e-Governance Division (NeGD).",
     responsibilities: [
-      "Leading UX4G Design System development for Government of India initiatives",
-      "Architected Design Token and Semantic Token infrastructure",
-      "Developed 50+ reusable accessible components for government platforms",
-      "Built enterprise-grade npm package ecosystem",
-      "Implemented accessibility-first architecture across ministry products",
-      "Contributing to Audit360 accessibility auditing platform",
-      "Developed scalable Angular and React applications",
-      "Mentoring developers on architecture, accessibility and design systems",
-      "Driving WCAG 2.1 AA compliance initiatives across government portals",
+      "Build and ship national e-Governance platforms (NeGD, MeitY, Ministry of Mines) using Angular 16/17, React 19 and Next.js",
+      "Frontend Lead for the UX4G Design System: set the component, token and accessibility standards other teams build on",
+      "Drove AI-driven development (GitHub Copilot, Claude API) across components, Storybook docs and reviews, delivering 30% faster",
     ],
-    tech: ["Angular", "React.js", "Next.js", "JavaScript", "TypeScript", "RxJS", "Accessibility", "WCAG", "Design Systems", "Frontend Architecture", "Unit Testing"],
+    tech: ["Angular 16/17", "React 19", "Next.js", "TypeScript", "RxJS", "Angular Signals", "Storybook 8", "MCP", "Claude API", "WCAG 2.1 AA", "GIGW 3.0"],
   },
   {
     period: "May 2023 - Apr 2025",
     title: "Frontend Software Developer",
-    org: "Antino Labs",
-    location: "India",
-    domain: "FinTech",
-    summary: "Built scalable frontend applications for fintech products and customer-facing experiences. Collaborated with product and design teams using Angular, React.js, JavaScript, TypeScript, and Figma.",
+    org: "Antino Labs · Client: BranchX",
+    location: "Bangalore, India",
+    summary: "Built the BranchX fintech suite: an Angular admin panel and React vendor and merchant portals with analytics dashboards.",
     responsibilities: [
-      "Built scalable frontend applications for fintech products",
-      "Developed reusable UI components and shared libraries",
-      "Collaborated closely with product and design teams",
-      "Worked on fintech products and customer-facing experiences",
-      "Improved performance and maintainability across applications",
-      "Built BranchX fintech suite — admin, merchant, and vendor panels with analytics",
-      "Developed Hatrik e-commerce marketplace with inventory tracking",
-      "Implemented role-based access control across 5+ frontend applications",
-      "Optimized bundle sizes by 40% through code splitting and lazy loading",
+      "Architected an Admin Panel in Angular with RBAC for 3 roles (User, Admin, Super Admin) to manage configurations, permissions and workflows",
+      "Built Vendor and Merchant portals in React.js for 10K+ users with REST API integration, multi-role authentication and Redux Toolkit",
+      "Created analytics dashboards (Chart.js, ApexCharts) for 3 portals, visualizing transaction details",
+      "Delivered features in Agile/Scrum sprints with backend, QA and product teams using Jira",
     ],
-    tech: ["Angular", "React.js", "JavaScript", "TypeScript", "Figma", "Redux", "PrimeNG"],
+    tech: ["Angular", "React.js", "Redux Toolkit", "TypeScript", "REST APIs", "Chart.js", "ApexCharts", "Jira"],
   },
   {
     period: "Jan 2022 - Mar 2023",
     title: "Associate Frontend Developer",
     org: "Oodles Technologies",
-    location: "India",
-    summary: "Built mobile-first applications, integrated payment systems, and strengthened Angular fundamentals across production products.",
+    location: "Gurugram, India",
+    summary: "Delivered mobile-responsive Angular interfaces for e-commerce, healthcare and media products.",
     responsibilities: [
-      "Developed responsive web applications with Angular and Bootstrap",
-      "Integrated payment gateways and third-party APIs",
-      "Implemented real-time data visualizations with Chart.js",
-      "Contributed to CI/CD pipeline setup with Jenkins",
-      "Built mobile-first responsive interfaces",
+      "Delivered mobile-responsive interfaces across 5+ projects in e-commerce, healthcare and media using Angular 12, with consistent experiences on desktop, tablet and mobile",
+      "Built reusable Angular components and Material modules, cutting duplicate code across 5+ projects",
     ],
-    tech: ["Angular", "Bootstrap", "JavaScript", "Chart.js", "Jenkins"],
+    tech: ["Angular 12", "Angular Material", "TypeScript", "SCSS", "Responsive Design"],
   },
 ];
 
@@ -65,23 +51,22 @@ export default function ExperienceSection() {
   const [expanded, setExpanded] = useState<number | null>(0);
 
   return (
-    <section id="experience" className="px-6 py-24">
+    <section id="experience" className="px-6 py-14 md:py-16">
       <div className="mx-auto flex max-w-6xl flex-col gap-10">
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
           className="text-center"
         >
-          <span className="section-tag">// Experience</span>
-          <h2 className="mt-6 font-heading text-4xl font-bold text-[var(--text-primary)] sm:text-5xl">
+          <h2 className="font-heading text-4xl font-bold text-[var(--text-primary)] sm:text-5xl">
             Career Journey
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-base text-[var(--text-secondary)]">
-            From implementation-heavy frontend work to leading design systems, accessibility architecture, and multi-ministry government digital platforms.
+            From responsive Angular apps and fintech portals to Government of India platforms and a national design system.
           </p>
-        </motion.div>
+        </m.div>
 
         <div className="terminal-window mx-auto w-full max-w-4xl">
           <div className="terminal-header justify-between">
@@ -90,16 +75,15 @@ export default function ExperienceSection() {
               <span className="terminal-dot bg-[#febc2e]" />
               <span className="terminal-dot bg-[#28c840]" />
             </div>
-            <span className="font-mono text-xs text-[var(--text-muted)]">career_history.sh</span>
+            <span className="font-mono text-xs text-[var(--text-muted)]">Career</span>
             <span className="w-16" />
           </div>
 
           <div className="relative z-10 px-5 py-5">
-            <p className="font-mono text-xs text-[var(--accent)] mb-5">$ history --career</p>
 
             <div className="space-y-3">
               {journey.map((item, index) => (
-                <motion.div
+                <m.div
                   key={item.period}
                   initial={{ opacity: 0, y: 12 }}
                   whileInView={{ opacity: 1, y: 0 }}
@@ -119,12 +103,15 @@ export default function ExperienceSection() {
                         <MapPin className="h-3 w-3 ml-2" />{item.location}
                       </p>
                     </div>
+                    {"level" in item && item.level && (
+                      <span className="shrink-0 rounded-md border border-[rgba(0,212,255,0.3)] bg-[rgba(0,212,255,0.08)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--primary)]">{item.level}</span>
+                    )}
                     <ChevronDown className={`h-4 w-4 text-[var(--text-muted)] transition-transform ${expanded === index ? "rotate-180" : ""}`} />
                   </button>
 
                   <AnimatePresence>
                     {expanded === index && (
-                      <motion.div
+                      <m.div
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
@@ -149,10 +136,10 @@ export default function ExperienceSection() {
                             ))}
                           </div>
                         </div>
-                      </motion.div>
+                      </m.div>
                     )}
                   </AnimatePresence>
-                </motion.div>
+                </m.div>
               ))}
             </div>
           </div>

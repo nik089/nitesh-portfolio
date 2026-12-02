@@ -1,7 +1,9 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ArrowUpRight, Github, Linkedin, Mail, Heart, MessageCircle } from "lucide-react";
+import { m } from "framer-motion";
+import { Mail, MessageCircle } from "lucide-react";
+import { SiGithub as Github } from "react-icons/si";
+import { FaLinkedin as Linkedin } from "react-icons/fa";
 
 export default function Footer() {
   return (
@@ -9,7 +11,7 @@ export default function Footer() {
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[rgba(0,212,255,0.2)] to-transparent" />
 
       <div className="mx-auto max-w-6xl">
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -25,7 +27,7 @@ export default function Footer() {
               <span className="font-heading text-lg font-semibold text-[var(--text-primary)]">Nitesh Yadav</span>
             </div>
             <p className="max-w-md text-sm leading-7 text-[var(--text-secondary)]">
-              Results-driven Frontend Developer with 4+ years building scalable Angular and React applications. Specialized in Micro-Frontends, WCAG accessibility, and performance optimization for e-Governance, fintech, and e-commerce platforms.
+              Senior Frontend Developer · Angular, React &amp; Next.js · Noida, India
             </p>
             <div className="mt-6 flex gap-3">
               <a href="https://wa.me/919457181747?text=Hi%20Nitesh%2C%20I%20visited%20your%20portfolio!" target="_blank" rel="noreferrer" aria-label="WhatsApp"
@@ -51,7 +53,7 @@ export default function Footer() {
             <div>
               <p className="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)] mb-3">Quick Links</p>
               <div className="grid grid-cols-2 gap-2">
-                {["Home", "About", "Skills", "Experience", "Projects", "Contact"].map((l) => (
+                {["Home", "About", "Experience", "Projects", "Skills", "Contact"].map((l) => (
                   <a key={l} href={`#${l.toLowerCase() === "home" ? "top" : l.toLowerCase()}`}
                     className="font-mono text-sm text-[var(--text-secondary)] hover:text-[var(--primary)] transition-colors">
                     {l}
@@ -59,11 +61,8 @@ export default function Footer() {
                 ))}
               </div>
             </div>
-            <a href="#top" className="magnetic-btn mt-6 inline-flex items-center gap-2 self-start rounded-lg border border-[var(--border)] px-4 py-2 font-mono text-xs text-[var(--text-secondary)] hover:text-[var(--primary)] hover:border-[rgba(0,212,255,0.3)]">
-              Back to top <ArrowUpRight className="h-3 w-3" />
-            </a>
           </div>
-        </motion.div>
+        </m.div>
 
         <div className="mt-12 border-t border-[var(--border)] pt-6 flex items-center justify-between text-xs text-[var(--text-muted)]">
           <span>© 2026 Nitesh Yadav. All rights reserved.</span>

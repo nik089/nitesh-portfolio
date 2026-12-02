@@ -3,15 +3,12 @@
 import * as React from "react";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
+import { useIsClient } from "@/lib/use-is-client";
 
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
-
-  // Avoid hydration mismatch
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
+  // Avoid hydration mismatch: the theme is only known in the browser.
+  const mounted = useIsClient();
 
   if (!mounted) {
     return (
