@@ -51,7 +51,7 @@ export default function ExperienceSection() {
   const [expanded, setExpanded] = useState<number | null>(0);
 
   return (
-    <section id="experience" className="px-6 py-14 md:py-16">
+    <section id="experience" className="px-4 py-14 sm:px-6 md:py-16">
       <div className="mx-auto flex max-w-6xl flex-col gap-10">
         <m.div
           initial={{ opacity: 0, y: 20 }}
@@ -79,7 +79,7 @@ export default function ExperienceSection() {
             <span className="w-16" />
           </div>
 
-          <div className="relative z-10 px-5 py-5">
+          <div className="relative z-10 px-3 py-3 sm:px-5 sm:py-5">
 
             <div className="space-y-3">
               {journey.map((item, index) => (
@@ -93,20 +93,34 @@ export default function ExperienceSection() {
                 >
                   <button
                     onClick={() => setExpanded(expanded === index ? null : index)}
-                    className="flex w-full items-center gap-4 px-5 py-4 text-left"
+                    aria-expanded={expanded === index}
+                    className="flex w-full items-start gap-3 px-4 py-4 text-left sm:px-5"
                   >
-                    <span className="font-mono text-xs text-[var(--primary)] whitespace-nowrap">{item.period.split(" - ")[0].slice(0, 3)} {item.period.split(" - ")[0].slice(-4)}</span>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-heading text-sm font-semibold text-[var(--text-primary)] truncate">{item.title}</p>
-                      <p className="flex items-center gap-2 mt-0.5 text-xs text-[var(--text-muted)]">
-                        <Building2 className="h-3 w-3" />{item.org}
-                        <MapPin className="h-3 w-3 ml-2" />{item.location}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-xs text-[var(--primary)]">{item.period.replace(" - ", " – ")}</span>
+                        {"level" in item && item.level && (
+                          <span className="rounded-md border border-[rgba(0,212,255,0.3)] bg-[rgba(0,212,255,0.08)] px-1.5 py-px font-mono text-[10px] font-semibold text-[var(--primary)]">
+                            {item.level}
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1.5 font-heading text-base font-semibold leading-snug text-[var(--text-primary)]">{item.title}</p>
+                      <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--text-muted)]">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Building2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          {item.org}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          {item.location}
+                        </span>
                       </p>
                     </div>
-                    {"level" in item && item.level && (
-                      <span className="shrink-0 rounded-md border border-[rgba(0,212,255,0.3)] bg-[rgba(0,212,255,0.08)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--primary)]">{item.level}</span>
-                    )}
-                    <ChevronDown className={`h-4 w-4 text-[var(--text-muted)] transition-transform ${expanded === index ? "rotate-180" : ""}`} />
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`mt-1 h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform ${expanded === index ? "rotate-180" : ""}`}
+                    />
                   </button>
 
                   <AnimatePresence>
@@ -118,7 +132,7 @@ export default function ExperienceSection() {
                         transition={{ duration: 0.3 }}
                         className="overflow-hidden"
                       >
-                        <div className="border-t border-[var(--border)] px-5 py-4 space-y-4">
+                        <div className="border-t border-[var(--border)] px-4 py-4 space-y-4 sm:px-5">
                           <p className="text-sm text-[var(--text-secondary)] leading-6">{item.summary}</p>
 
                           <div className="space-y-2">

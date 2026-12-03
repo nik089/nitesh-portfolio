@@ -28,7 +28,7 @@ const strengths = [
 
 export default function AboutSection() {
   return (
-    <section id="about" className="px-6 py-14 md:py-16">
+    <section id="about" className="px-4 py-14 sm:px-6 md:py-16">
       <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
         <m.div
           initial={{ opacity: 0, y: 20 }}

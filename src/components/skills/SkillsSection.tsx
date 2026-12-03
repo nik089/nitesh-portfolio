@@ -148,7 +148,7 @@ export default function SkillsSection() {
   const active = skillCategories.find((c) => c.key === activeKey) ?? skillCategories[0];
 
   return (
-    <section id="skills" className="px-6 py-14 md:py-16">
+    <section id="skills" className="px-4 py-14 sm:px-6 md:py-16">
       <div className="mx-auto flex max-w-6xl flex-col gap-10">
         <m.div
           initial={{ opacity: 0, y: 20 }}

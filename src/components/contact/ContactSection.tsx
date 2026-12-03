@@ -158,7 +158,7 @@ export default function ContactSection() {
   };
 
   return (
-    <section id="contact" className="px-6 py-14 md:py-16">
+    <section id="contact" className="px-4 py-14 sm:px-6 md:py-16">
       <div className="mx-auto flex max-w-4xl flex-col items-center gap-10">
         <m.div
           initial={{ opacity: 0, y: 20 }}

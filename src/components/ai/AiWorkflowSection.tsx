@@ -37,7 +37,7 @@ const agents = [
 
 export default function AiWorkflowSection() {
   return (
-    <section id="ai" className="relative px-6 py-14 md:py-16">
+    <section id="ai" className="relative px-4 py-14 sm:px-6 md:py-16">
       <div className="mx-auto flex max-w-6xl flex-col gap-12">
         <m.div
           initial={{ opacity: 0, y: 20 }}

@@ -35,12 +35,12 @@ function RotatingRole() {
   }, [reduceMotion]);
 
   return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--glass-panel)] px-3 py-1.5 font-mono text-[11px] text-[var(--text-secondary)]">
+    <span className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--glass-panel)] px-3 py-1.5 font-mono text-[10px] text-[var(--text-secondary)] min-[380px]:gap-2 min-[380px]:text-[11px]">
       <span className="relative flex h-2 w-2 shrink-0">
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-60" />
         <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />
       </span>
-      <span>Open to</span>
+      <span className="shrink-0">Open to</span>
       {/* Screen readers get the full list once, instead of a change announced every 2 seconds */}
       <span className="sr-only">{openToRoles.join(", ")} roles</span>
       <span aria-hidden="true" className="relative inline-flex h-4 overflow-hidden">
@@ -157,7 +157,7 @@ export default function HeroSection() {
       <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
         {/* Left: identity */}
         <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
-          <m.div {...fadeUp(0)} className="flex items-center gap-4">
+          <m.div {...fadeUp(0)} className="flex flex-col items-center gap-3 sm:flex-row sm:gap-4">
             <div className="relative h-16 w-16 shrink-0 rounded-2xl ring-1 ring-[rgba(0,212,255,0.35)] ring-offset-2 ring-offset-[var(--bg)] sm:h-20 sm:w-20">
               <Image
                 src="/nik.png"
