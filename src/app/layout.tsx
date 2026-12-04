@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope, JetBrains_Mono, Sora } from "next/font/google";
+import Script from "next/script";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import MotionProvider from "@/components/motion/MotionProvider";
 import "./globals.css";
@@ -8,6 +9,7 @@ import { siteUrl, siteTitle, siteDescription, shortDescription } from "@/lib/sit
 const inter = Manrope({ subsets: ["latin"], variable: "--font-inter" });
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono" });
 const sora = Sora({ subsets: ["latin"], variable: "--font-sora" });
+const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() ?? "";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -116,6 +118,22 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="dark">
           <MotionProvider>{children}</MotionProvider>
         </ThemeProvider>
+        {/^G-[A-Z0-9]+$/.test(measurementId) && (
+          <>
+            <Script id="ga4-config" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag() { window.dataLayer.push(arguments); }
+                gtag('js', new Date());
+                gtag('config', ${JSON.stringify(measurementId)});
+              `}
+            </Script>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`}
+              strategy="afterInteractive"
+            />
+          </>
+        )}
       </body>
     </html>
   );
