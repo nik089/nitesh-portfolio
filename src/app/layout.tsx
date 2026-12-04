@@ -9,7 +9,8 @@ import { siteUrl, siteTitle, siteDescription, shortDescription } from "@/lib/sit
 const inter = Manrope({ subsets: ["latin"], variable: "--font-inter" });
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono" });
 const sora = Sora({ subsets: ["latin"], variable: "--font-sora" });
-const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() ?? "";
+const productionMeasurementId = process.env.VERCEL_ENV === "production" ? "G-6K9QKBK3Z8" : "";
+const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() ?? productionMeasurementId;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

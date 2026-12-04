@@ -24,7 +24,7 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 1. [Create a Google Analytics 4 property and Web data stream](https://support.google.com/analytics/answer/9304153) for the deployed portfolio URL. Copy the `G-…` Measurement ID from the stream details.
 2. In the stream's [Enhanced measurement settings](https://support.google.com/analytics/answer/9216061), enable **File downloads**. Turn off **Form interactions** if you only need portfolio and résumé metrics.
-3. On Vercel, add `NEXT_PUBLIC_GA_MEASUREMENT_ID` under **Settings → Environment Variables** for **Production** and redeploy. On other hosts, set it in the production build environment and rebuild. An unset or invalid ID leaves analytics disabled.
+3. This portfolio's Vercel production build uses its configured Measurement ID by default. To use a different property or enable analytics on another host, set `NEXT_PUBLIC_GA_MEASUREMENT_ID` in the build environment and redeploy. An explicit empty or invalid override disables analytics. Vercel previews and local builds skip analytics unless given a valid override.
 4. Open the deployed homepage and click either résumé button. In GA4, open **Reports → Realtime** and look for `page_view` and `file_download` under **Event count by event name**.
 
 Use **Pages and screens** to see homepage views and **Events → file_download** to compare download clicks (**Event count**) with the number of measured users who clicked (**Total users**). Both résumé buttons point to the same PDF. The event measures clicks from the portfolio, so direct PDF visits and whether a browser finished saving the file are outside that count.
