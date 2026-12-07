@@ -107,7 +107,7 @@ function TypingTerminal() {
         </div>
         <div className="flex items-center gap-2">
           <Terminal className="h-3 w-3 text-[var(--text-muted)]" />
-          <span className="font-mono text-xs text-[var(--text-muted)]">nitesh@ux4g ~ portfolio</span>
+          <span className="font-mono text-xs text-[var(--text-muted)]">nitesh ~ portfolio</span>
         </div>
         <span className="w-16" />
       </div>
@@ -160,7 +160,7 @@ export default function HeroSection() {
           <m.div {...fadeUp(0)} className="flex flex-col items-center gap-3 sm:flex-row sm:gap-4">
             <div className="relative h-16 w-16 shrink-0 rounded-2xl ring-1 ring-[rgba(0,212,255,0.35)] ring-offset-2 ring-offset-[var(--bg)] sm:h-20 sm:w-20">
               <Image
-                src="/nik.png"
+                src="/nitesh_img.jpeg"
                 alt="Nitesh Yadav, Senior Frontend Developer"
                 fill
                 priority

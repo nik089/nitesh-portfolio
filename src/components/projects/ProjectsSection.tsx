@@ -334,7 +334,7 @@ export default function ProjectsSection() {
           className="text-center"
         >
           <h2 className="font-heading text-4xl font-bold text-[var(--text-primary)] sm:text-5xl">
-            Featured Work
+            Current Projects
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-base text-[var(--text-secondary)]">
             Government platforms and design systems I&apos;ve built that are live in production. Open any project to see it running.

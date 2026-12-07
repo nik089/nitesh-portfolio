@@ -8,7 +8,6 @@ import BackToTop from "@/components/back-to-top/BackToTop";
 
 // Dynamically import below-the-fold components to reduce initial JS execution time
 const AboutSection = dynamic(() => import("@/components/about/AboutSection"));
-const AiWorkflowSection = dynamic(() => import("@/components/ai/AiWorkflowSection"));
 const SkillsSection = dynamic(() => import("@/components/skills/SkillsSection"));
 const ExperienceSection = dynamic(() => import("@/components/experience/ExperienceSection"));
 const EducationSection = dynamic(() => import("@/components/education/EducationSection"));
@@ -27,7 +26,6 @@ export default function Home() {
         <ExperienceSection />
         <ProjectsSection />
         <SkillsSection />
-        <AiWorkflowSection />
         <EducationSection />
         <ContactSection />
       </main>

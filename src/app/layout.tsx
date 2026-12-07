@@ -82,7 +82,7 @@ export default function RootLayout({
                   "@id": `${siteUrl}/#person`,
                   name: "Nitesh Yadav",
                   url: siteUrl,
-                  image: `${siteUrl}/nik.png`,
+                  image: `${siteUrl}/nitesh_img.jpeg`,
                   jobTitle: "Senior Frontend Developer",
                   description: siteDescription,
                   email: "mailto:nikyadav085@gmail.com",
