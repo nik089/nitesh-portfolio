@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { useIsClient } from "@/lib/use-is-client";
 import Image from "next/image";
 import { m, AnimatePresence } from "framer-motion";
-import { ArrowUpRight, X, ExternalLink, Sparkles, Lightbulb, Lock, RotateCw, MonitorPlay, Image as ImageIcon, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, X, ExternalLink, Sparkles, Lightbulb, Lock, MonitorPlay, Image as ImageIcon, ShieldCheck } from "lucide-react";
 
 interface Project {
   slug: string;
@@ -20,8 +20,6 @@ interface Project {
   url?: string;
   /** Screenshot of the live site, in /public/projects */
   preview?: string;
-  /** True only when the live site allows being framed (no X-Frame-Options / frame-ancestors block) */
-  embeddable?: boolean;
   highlights: string[];
   /** Why it was built this way (confirmed by Nitesh) */
   decisions: string[];
@@ -80,7 +78,8 @@ const projects: Project[] = [
     domain: "GovTech · Audit",
     url: "https://audit360.ux4g.gov.in/onboarding",
     preview: "/projects/audit360.png",
-    embeddable: true,
+    // The production onboarding route returns a blank/error frame in browsers that
+    // block its cross-site setup. Keep the supplied capture as the reliable preview.
     decisions: [
       "Combined Socket.IO live events with polling so users can continue tracking an audit if a live connection is unavailable.",
       "Validated runtime configuration with Zod and added security headers with a nonce-based Content Security Policy.",
@@ -194,20 +193,17 @@ function FallbackArt({ project }: { project: Project }) {
 }
 
 function LivePreview({ project }: { project: Project }) {
-  const [mode, setMode] = useState<"live" | "shot">(project.embeddable ? "live" : "shot");
-  const [loaded, setLoaded] = useState(false);
-  const [reloadKey, setReloadKey] = useState(0);
-
+  const [mode, setMode] = useState<"live" | "shot">("shot");
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex rounded-lg border border-[var(--border)] p-0.5 font-mono text-[11px]">
-          {project.embeddable && (
+          {project.url && (
             <button
-              onClick={() => setMode("live")}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 transition-colors ${mode === "live" ? "bg-[var(--primary)] text-[var(--bg)] font-semibold" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"}`}
+              onClick={() => window.open(project.url, "_blank", "noopener,noreferrer")}
+              className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
             >
-              <MonitorPlay className="h-3.5 w-3.5" /> Live site
+              <MonitorPlay className="h-3.5 w-3.5" /> Open live site
             </button>
           )}
           <button
@@ -217,43 +213,11 @@ function LivePreview({ project }: { project: Project }) {
             <ImageIcon className="h-3.5 w-3.5" /> Screenshot
           </button>
         </div>
-        <div className="flex items-center gap-3">
-          {mode === "live" && (
-            <button
-              onClick={() => { setLoaded(false); setReloadKey((k) => k + 1); }}
-              aria-label="Reload live preview"
-              className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            >
-              <RotateCw className="h-3.5 w-3.5" />
-            </button>
-          )}
-        </div>
       </div>
 
       <BrowserFrame url={project.url}>
         <div className="relative aspect-video w-full bg-white">
-          {mode === "live" && project.url ? (
-            <>
-              {!loaded && (
-                <div className="absolute inset-0 flex items-center justify-center bg-[var(--bg)]">
-                  <span className="font-mono text-xs text-[var(--text-muted)] animate-pulse">Loading {hostOf(project.url)}…</span>
-                </div>
-              )}
-              {/* Desktop-sized iframe scaled down so the site renders at its real layout */}
-              <div className="absolute inset-0 overflow-hidden">
-                <iframe
-                  key={reloadKey}
-                  src={project.url}
-                  title={`${project.title} live preview`}
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                  sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-                  onLoad={() => setLoaded(true)}
-                  className="absolute left-0 top-0 h-[200%] w-[200%] origin-top-left scale-50 border-0 bg-white"
-                />
-              </div>
-            </>
-          ) : project.preview ? (
+          {project.preview ? (
             <Image src={project.preview} alt={`Screenshot of ${project.title}`} fill sizes="(max-width: 1024px) 100vw, 900px" className="object-cover object-top" />
           ) : (
             <FallbackArt project={project} />
@@ -261,10 +225,10 @@ function LivePreview({ project }: { project: Project }) {
         </div>
       </BrowserFrame>
 
-      {project.url && !project.embeddable && (
+      {project.url && (
         <p className="flex items-center gap-1.5 font-mono text-[10px] text-[var(--text-muted)]">
           <ShieldCheck className="h-3 w-3 text-[var(--accent)]" />
-          This government site doesn&apos;t allow being shown inside other websites, so this is a real screenshot of it. Use “Visit live site” to open it.
+          Previewing the captured site screenshot. Use &quot;Open live site&quot; to view the current production page.
         </p>
       )}
       {!project.url && (
