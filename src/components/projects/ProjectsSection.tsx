@@ -76,7 +76,7 @@ const projects: Project[] = [
     tags: ["Next.js 16", "React 19", "TypeScript", "UX4G Web Components 3.4", "next-intl", "TanStack Query", "Socket.IO", "Chart.js", "Zod", "Vitest", "Testing Library", "Playwright", "Yarn 4", "HTML", "CSS", "GIGW", "WCAG"],
     accent: "from-[var(--primary)] to-[var(--primary-light)]",
     domain: "GovTech · Audit",
-    url: "https://audit360.ux4g.gov.in/onboarding",
+    url: "https://audit360.ux4g.gov.in/",
     preview: "/projects/audit360.png",
     // The production onboarding route returns a blank/error frame in browsers that
     // block its cross-site setup. Keep the supplied capture as the reliable preview.
