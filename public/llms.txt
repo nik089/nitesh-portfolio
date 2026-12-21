@@ -1,10 +1,10 @@
-# Nitesh Yadav — Senior Frontend Developer
+﻿# Nitesh Yadav â€” Senior Frontend Developer
 
 > Senior Frontend Developer with 4.5+ years of experience building scalable Angular and React applications for e-Governance, fintech and e-commerce. Frontend Lead for the UX4G Design System project (NeGD, MeitY): 57 accessible components and 1,100+ design tokens for government services.
 
 - **Name:** Nitesh Yadav
 - **Current role:** Senior Frontend Developer (SDE-II) at Netoyed (Grapes Telecom Pvt. Ltd.), client NeGD; Frontend Lead for the UX4G Design System project
-- **Experience:** 4.5+ years (Jan 2022 – present)
+- **Experience:** 4.5+ years (Jan 2022 â€“ present)
 - **Location:** Noida, India
 - **Email:** nikyadav085@gmail.com
 - **Phone / WhatsApp:** +91 9457181747
@@ -37,16 +37,16 @@ Senior Frontend Developer with 4.5+ years of experience building scalable Angula
 
 ## Professional Experience
 
-### Netoyed (Grapes Telecom Pvt. Ltd.) — Client: NeGD
+### Netoyed (Grapes Telecom Pvt. Ltd.) â€” Client: NeGD
 - **Role:** Senior Frontend Developer (SDE-II)
-- **Period:** June 2025 – Present
+- **Period:** June 2025 â€“ Present
 - **Location:** Noida, India
 - Senior Frontend Developer on national e-Governance platforms (NeGD, MeitY, Ministry of Mines) using Angular 16/17, React 19 and Next.js; Frontend Lead for the UX4G Design System project only (57 components, 66 patterns).
 - Drove AI-driven development (GitHub Copilot, Claude API) across components, Storybook docs and reviews, delivering 30% faster; built the UX4G MCP Server for Claude Code, Gemini CLI and Cursor.
 
-### Antino Labs Pvt. Ltd. — Client: BranchX
+### Antino Labs Pvt. Ltd. â€” Client: BranchX
 - **Role:** Frontend Software Developer
-- **Period:** May 2023 – April 2025
+- **Period:** May 2023 â€“ April 2025
 - **Location:** Bangalore, India
 - Architected an Admin Panel in Angular with RBAC for 3 roles (User, Admin, Super Admin) to manage configurations, permissions and workflows.
 - Built Vendor and Merchant portals in React.js for 10K+ users with REST API integration, multi-role authentication and Redux Toolkit.
@@ -55,7 +55,7 @@ Senior Frontend Developer with 4.5+ years of experience building scalable Angula
 
 ### Oodles Technologies Pvt. Ltd.
 - **Role:** Associate Frontend Developer
-- **Period:** January 2022 – March 2023
+- **Period:** January 2022 â€“ March 2023
 - **Location:** Gurugram, India
 - Delivered mobile-responsive interfaces across 5+ projects in e-commerce, healthcare and media using Angular 12, with consistent experiences on desktop, tablet and mobile.
 - Built reusable Angular components and Material modules, cutting duplicate code across 5+ projects.
@@ -64,7 +64,7 @@ Senior Frontend Developer with 4.5+ years of experience building scalable Angula
 
 ## Key Projects
 
-### 1. UX4G Design System 3.0 — NeGD, MeitY
+### 1. UX4G Design System 3.0 â€” NeGD, MeitY
 - **Role:** Frontend Lead
 - **Live docs:** https://doc.ux4g.gov.in/
 - **Storybook (components, patterns, code):** https://web.ux4g.gov.in/
@@ -75,16 +75,15 @@ Senior Frontend Developer with 4.5+ years of experience building scalable Angula
 - Created the UX4G MCP Server and llms.txt pipeline so Claude Code, Gemini CLI and Cursor can scaffold compliant UIs.
 - Established automated testing for UX4G web components using Vitest, Jest and Playwright.
 
-### 2. UX4G Automated UX (Audit360) — NeGD, MeitY
+### 2. Audit 360 — Website Accessibility Auditing — NeGD, MeitY
 - **Role:** Senior Frontend Developer
 - **Live URL:** https://audit360.ux4g.gov.in/onboarding
-- **Tech stack:** Angular 16, Next.js, TypeScript, RxJS, SCSS, Bootstrap 5, Angular Material, ApexCharts, Karma, Jasmine, Docker, SonarQube
-- Engineered a platform to automate UX4G compliance, performance and accessibility audits against GIGW and WCAG, generating 10,000+ website audit reports.
-- Built responsive audit dashboards in Angular 16 with RxJS and ApexCharts for analytics and scoring.
-- Connected RESTful APIs and WebSockets to run single/multi-URL Lighthouse audits and automated viewport screenshots.
-- Enforced code quality with SonarQube quality gates and Karma/Jasmine unit tests.
-
-### 3. UX4G Accessibility Tool — NeGD, MeitY
+- **Description:** Bilingual website accessibility auditing platform built with Next.js, React and TypeScript. Users submit a website address, select a ministry, follow live audit progress and review findings in responsive English and Hindi report views.
+- **Tech stack:** Next.js 16 App Router, React 19, TypeScript, UX4G Web Components 3.4, next-intl, TanStack Query, Socket.IO, polling, Chart.js, Zod, Vitest, Testing Library, Playwright, UX4G styles and design tokens, HTML, CSS, Yarn 4
+- Supports light and dark themes and uses a backend-for-frontend layer to proxy API requests.
+- Runtime configuration is validated with Zod; security headers include a nonce-based Content Security Policy.
+- Includes tooling for accessible UI components, UX4G token compliance, translated message management and icon font subsetting.
+### 3. UX4G Accessibility Tool â€” NeGD, MeitY
 - **Role:** Senior Frontend Developer
 - **Live URL:** https://www.ux4g.gov.in/ (widget served from cdn.ux4g.gov.in)
 - **Tech stack:** JavaScript (ES6+), HTML5, CSS3, ESLint, SonarQube, Docker
@@ -92,7 +91,7 @@ Senior Frontend Developer with 4.5+ years of experience building scalable Angula
 - Implemented text-to-speech (Web Speech API), Reading Guide, Reading Mask, Focus Mode and keyboard navigation.
 - Added visual controls (Dark Mode, Contrast, Text Resizing, Dyslexia-Friendly Fonts, Big Cursor, Highlight Links, Pause Animations) aligned with WCAG 2.1 AA and GIGW 3.0.
 
-### 4. JNARDDC — Ministry of Mines
+### 4. JNARDDC â€” Ministry of Mines
 - **Role:** Senior Frontend Developer
 - **Live URL:** https://nfmrecycling.jnarddc.gov.in/
 - **Tech stack:** Angular 17, Angular Signals, RxJS, Angular Material, Chart.js, Jasmine, Karma
@@ -106,7 +105,7 @@ Senior Frontend Developer with 4.5+ years of experience building scalable Angula
 
 ## Education
 
-- **B.Tech in Computer Science & Engineering** — Meerut Institute of Engineering & Technology, Uttar Pradesh, India (2015 – 2019)
+- **B.Tech in Computer Science & Engineering** â€” Meerut Institute of Engineering & Technology, Uttar Pradesh, India (2015 â€“ 2019)
 
 ---
 
