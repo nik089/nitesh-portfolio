@@ -228,7 +228,7 @@ function LivePreview({ project }: { project: Project }) {
       {project.url && (
         <p className="flex items-center gap-1.5 font-mono text-[10px] text-[var(--text-muted)]">
           <ShieldCheck className="h-3 w-3 text-[var(--accent)]" />
-          Previewing the captured site screenshot. Use &quot;Open live site&quot; to view the current production page.
+          Previewing the current Audit 360 landing page.
         </p>
       )}
       {!project.url && (
