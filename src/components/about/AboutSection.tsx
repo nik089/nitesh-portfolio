@@ -29,7 +29,7 @@ const strengths = [
 export default function AboutSection() {
   return (
     <section id="about" className="px-4 py-14 sm:px-6 md:py-16">
-      <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+      <div className="about-layout mx-auto grid max-w-6xl gap-12">
         <m.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -55,7 +55,7 @@ export default function AboutSection() {
           </div>
         </m.div>
 
-        <div className="grid content-center gap-4 sm:grid-cols-2">
+        <div className="about-strengths grid content-center gap-4 sm:grid-cols-2">
           {strengths.map((item, i) => {
             const Icon = item.icon;
             return (

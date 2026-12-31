@@ -159,7 +159,7 @@ export default function ContactSection() {
 
   return (
     <section id="contact" className="px-4 py-14 sm:px-6 md:py-16">
-      <div className="mx-auto flex max-w-4xl flex-col items-center gap-10">
+      <div className="contact-layout mx-auto flex max-w-6xl flex-col items-center gap-10">
         <m.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -175,7 +175,7 @@ export default function ContactSection() {
         </m.div>
 
         {/* Quick links */}
-        <div className="flex flex-wrap items-center justify-center gap-3">
+        <div className="contact-links flex flex-wrap items-center justify-center gap-3">
           <a href="https://wa.me/919457181747?text=Hi%20Nitesh%2C%20I%20visited%20your%20portfolio!" target="_blank" rel="noreferrer"
             className="terminal-chip hover:border-[rgba(37,211,102,0.4)] hover:bg-[rgba(37,211,102,0.05)]">
             <MessageCircle className="h-3.5 w-3.5 text-[#25D366]" />WhatsApp
@@ -202,16 +202,10 @@ export default function ContactSection() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="terminal-window w-full"
+          className="contact-form terminal-window w-full"
         >
-          <div className="terminal-header justify-between">
-            <div className="flex items-center gap-2">
-              <span className="terminal-dot bg-[#ff5f57]" />
-              <span className="terminal-dot bg-[#febc2e]" />
-              <span className="terminal-dot bg-[#28c840]" />
-            </div>
+          <div className="section-caption">
             <span className="font-mono text-xs text-[var(--text-muted)]">Send a message</span>
-            <span className="w-12" />
           </div>
 
           <form onSubmit={handleSubmit} className="relative z-10 space-y-5 px-5 py-6">

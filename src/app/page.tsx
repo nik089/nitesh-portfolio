@@ -2,9 +2,9 @@ import dynamic from "next/dynamic";
 import Navbar from "@/components/navbar/Navbar";
 import HeroSection from "@/components/hero/HeroSection";
 
-// Dynamically import heavy visual components without SSR to unblock main thread
-import ClientBackground from "@/components/background/ClientBackground";
+
 import BackToTop from "@/components/back-to-top/BackToTop";
+import AmbientSound from "@/components/audio/AmbientSound";
 
 // Dynamically import below-the-fold components to reduce initial JS execution time
 const AboutSection = dynamic(() => import("@/components/about/AboutSection"));
@@ -18,19 +18,20 @@ const Footer = dynamic(() => import("@/components/footer/Footer"));
 export default function Home() {
   return (
     <>
-      <ClientBackground />
+
       <Navbar />
       <main className="relative z-10">
         <HeroSection />
-        <AboutSection />
-        <ExperienceSection />
         <ProjectsSection />
+        <ExperienceSection />
         <SkillsSection />
+        <AboutSection />
         <EducationSection />
         <ContactSection />
       </main>
       <Footer />
       <BackToTop />
+      <AmbientSound />
     </>
   );
 }

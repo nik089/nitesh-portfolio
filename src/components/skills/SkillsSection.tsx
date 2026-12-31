@@ -44,7 +44,6 @@ const skillCategories: { key: string; label: string; items: SkillItem[] }[] = [
       { name: "Bootstrap", icon: <SiBootstrap color="#7952B3" className="h-5 w-5" /> },
       { name: "UX4G Design System", icon: <TbComponents color="#00d4ff" className="h-5 w-5" /> },
       { name: "Design Tokens", icon: <TbComponents color="#a78bfa" className="h-5 w-5" /> },
-      { name: "WCAG 2.1 AA / GIGW 3.0", icon: <TbAccessible color="#34D399" className="h-5 w-5" /> },
       { name: "Angular Material", icon: <SiAngular color="#3F51B5" className="h-5 w-5" /> },
       { name: "PrimeNG", icon: <SiPrimeng color="#DD0031" className="h-5 w-5" /> },
     ],
@@ -78,6 +77,15 @@ const skillCategories: { key: string; label: string; items: SkillItem[] }[] = [
       { name: "Chart.js", icon: <SiChartdotjs color="#FF6384" className="h-5 w-5" /> },
       { name: "ApexCharts", icon: <TbChartPie color="#008FFB" className="h-5 w-5" /> },
       { name: "Auth & RBAC", icon: <TbAccessible color="#f59e0b" className="h-5 w-5" /> },
+    ],
+  },
+  {
+    key: "standards",
+    label: "Standards",
+    items: [
+      { name: "WCAG 2.1 AA", icon: <TbAccessible className="h-5 w-5 text-[var(--primary)]" /> },
+      { name: "GIGW 3.0", icon: <TbComponents className="h-5 w-5 text-[var(--primary)]" /> },
+      { name: "Core Web Vitals", icon: <TbBolt className="h-5 w-5 text-[var(--primary)]" /> },
     ],
   },
   {
@@ -169,24 +177,19 @@ export default function SkillsSection() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="terminal-window mx-auto w-full max-w-4xl"
+          className="skills-panel terminal-window mx-auto w-full max-w-6xl"
         >
-          <div className="terminal-header justify-between">
-            <div className="flex items-center gap-2">
-              <span className="terminal-dot bg-[#ff5f57]" />
-              <span className="terminal-dot bg-[#febc2e]" />
-              <span className="terminal-dot bg-[#28c840]" />
-            </div>
+          <div className="section-caption">
             <span className="font-mono text-xs text-[var(--text-muted)]">Skills</span>
-            <span className="w-16" />
           </div>
 
-          <div className="relative z-10 px-5 py-5">
+          <div className="skills-content relative z-10 px-5 py-5">
             {/* Category tabs */}
-            <div className="mb-5 flex flex-wrap gap-2">
+            <div className="skill-categories mb-5 flex flex-wrap gap-2">
               {skillCategories.map((cat) => (
                 <button
                   key={cat.key}
+                  aria-pressed={activeKey === cat.key}
                   onClick={() => setActiveKey(cat.key)}
                   className={`rounded-lg px-3 py-1.5 font-mono text-xs transition-all ${activeKey === cat.key
                     ? "bg-[var(--primary)] text-[var(--bg)] font-semibold"

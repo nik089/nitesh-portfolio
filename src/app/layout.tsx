@@ -1,14 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope, JetBrains_Mono, Sora } from "next/font/google";
 import Script from "next/script";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import MotionProvider from "@/components/motion/MotionProvider";
 import "./globals.css";
+import "./portfolio-theme.css";
+import "./portfolio-final.css";
 import { siteUrl, siteTitle, siteDescription, shortDescription } from "@/lib/site";
 
-const inter = Manrope({ subsets: ["latin"], variable: "--font-inter" });
-const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono" });
-const sora = Sora({ subsets: ["latin"], variable: "--font-sora" });
 const productionMeasurementId = process.env.VERCEL_ENV === "production" ? "G-6K9QKBK3Z8" : "";
 const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() ?? productionMeasurementId;
 
@@ -58,7 +56,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0f",
+  themeColor: "#10151E",
   width: "device-width",
   initialScale: 1,
 };
@@ -70,7 +68,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`noise-overlay font-sans antialiased ${inter.variable} ${jetbrainsMono.variable} ${sora.variable}`}>
+      <body className="font-sans antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

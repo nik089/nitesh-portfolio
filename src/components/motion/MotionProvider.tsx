@@ -1,6 +1,6 @@
 "use client";
 
-import { LazyMotion, domAnimation } from "framer-motion";
+import { LazyMotion, domAnimation, MotionConfig } from "framer-motion";
 
 /**
  * Loads only the animation features the site uses (animate, exit, in-view, hover/tap),
@@ -9,8 +9,10 @@ import { LazyMotion, domAnimation } from "framer-motion";
  */
 export default function MotionProvider({ children }: { children: React.ReactNode }) {
   return (
+    <MotionConfig reducedMotion="user">
     <LazyMotion features={domAnimation} strict>
       {children}
     </LazyMotion>
+    </MotionConfig>
   );
 }

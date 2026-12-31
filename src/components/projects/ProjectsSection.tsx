@@ -290,7 +290,7 @@ export default function ProjectsSection() {
 
   return (
     <section id="projects" className="px-4 py-14 sm:px-6 md:py-16">
-      <div className="mx-auto flex max-w-7xl flex-col gap-10">
+      <div className="mx-auto flex max-w-6xl flex-col gap-10">
         <m.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -306,70 +306,45 @@ export default function ProjectsSection() {
           </p>
         </m.div>
 
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+        <div className="project-showcase">
           {projects.map((p, index) => (
-            <m.article
-              key={p.slug}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ delay: index * 0.08, duration: 0.5 }}
-              className="group relative flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(0,212,255,0.3)] hover:shadow-[0_20px_50px_-20px_rgba(0,212,255,0.25)]"
-            >
-              <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${p.accent}`} />
-              <button
-                onClick={() => setSelected(index)}
-                className="flex h-full flex-col p-6 text-left"
-                aria-label={`Open ${p.title}: details and live project`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-md border border-[var(--border)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                    {p.domain}
-                  </span>
-                  {p.url && (
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--accent)]">
-                      <span className="relative flex h-2 w-2">
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-60" />
-                        <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />
-                      </span>
-                      Live
-                    </span>
-                  )}
+            <article key={p.slug} className={`showcase-entry ${index === 0 ? "showcase-featured" : ""}`}>
+              <button type="button" className="showcase-image" onClick={() => setSelected(index)}
+                aria-label={`Open ${p.title} details`}>
+                {p.preview && <Image src={p.preview} alt="" fill
+                  sizes={index === 0 ? "(max-width: 760px) 90vw, 50vw" : "(max-width: 760px) 90vw, 300px"} />}
+                <span className="showcase-image-arrow" aria-hidden="true"><ArrowUpRight size={18} /></span>
+              </button>
+              <div className="showcase-copy">
+                <div className="showcase-meta">
+                  <span className="showcase-index">{String(index + 1).padStart(2, "0")}</span>
+                  <span>{p.domain}</span>
+                  {p.url && <span className="showcase-live"><i aria-hidden="true" /> Live</span>}
                 </div>
-
-                <h3 className="mt-5 font-heading text-xl font-semibold leading-snug text-[var(--text-primary)]">{p.title}</h3>
-                <p className="mt-1.5 text-xs text-[var(--text-muted)]">{p.org}</p>
-                <p className="mt-3 inline-flex w-fit rounded-full bg-[var(--primary-dim)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--primary)]">
-                  {p.role}
-                </p>
-
-                <p className="mt-4 line-clamp-4 text-sm leading-6 text-[var(--text-secondary)]">{p.description}</p>
-
-                <dl className="mt-5 grid grid-cols-3 gap-2 border-y border-[var(--border)] py-3">
-                  {p.metrics.map((m) => (
-                    <div key={m.label} className="flex min-w-0 flex-col-reverse">
-                      <dt className="truncate text-[10px] text-[var(--text-muted)]">{m.label}</dt>
-                      <dd className="font-heading text-base font-bold text-[var(--text-primary)]">{m.value}</dd>
-                    </div>
+                <h3>{p.title}</h3>
+                <p className="showcase-org">{p.org} <span aria-hidden="true">·</span> {p.role}</p>
+                <p className="showcase-description">{p.description}</p>
+                <dl className="showcase-metrics">
+                  {p.metrics.map((metric) => (
+                    <div key={metric.label}><dt>{metric.label}</dt><dd>{metric.value}</dd></div>
                   ))}
                 </dl>
-
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {p.tags.slice(0, 4).map((tag) => (
-                    <span key={tag} className="terminal-chip text-[10px]">{tag}</span>
-                  ))}
-                  {p.tags.length > 4 && <span className="terminal-chip text-[10px] text-[var(--text-muted)]">+{p.tags.length - 4}</span>}
+                <div className="showcase-tags">
+                  {p.tags.slice(0, 4).map(tag => <span key={tag}>{tag}</span>)}
+                  {p.tags.length > 4 && <span>+{p.tags.length - 4}</span>}
                 </div>
-
-                <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-semibold text-[var(--primary)]">
-                  View live project
-                  <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </span>
-              </button>
-            </m.article>
+                <div className="showcase-actions">
+                  <button type="button" className="showcase-detail-button" onClick={() => setSelected(index)}>
+                    Project details <ArrowUpRight size={16} aria-hidden="true" />
+                  </button>
+                  {p.url && <a href={p.url} target="_blank" rel="noreferrer">
+                    Live site <ExternalLink size={15} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span>
+                  </a>}
+                </div>
+              </div>
+            </article>
           ))}
         </div>
-
         {mounted && createPortal(
         <AnimatePresence>
           {project && (
@@ -377,7 +352,7 @@ export default function ProjectsSection() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm sm:p-6"
+              className="project-overlay fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6"
               onClick={() => setSelected(null)}
             >
               <m.div
@@ -385,12 +360,12 @@ export default function ProjectsSection() {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="project-dialog-title"
-                initial={{ scale: 0.97, opacity: 0, y: 16 }}
-                animate={{ scale: 1, opacity: 1, y: 0 }}
-                exit={{ scale: 0.97, opacity: 0, y: 16 }}
-                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                initial={{ scale: 0.94, opacity: 0, y: 28, rotateX: 7, transformPerspective: 1100 }}
+                animate={{ scale: 1, opacity: 1, y: 0, rotateX: 0, transformPerspective: 1100 }}
+                exit={{ scale: 0.97, opacity: 0, y: 14, rotateX: 3, transformPerspective: 1100 }}
+                transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
                 onClick={(e) => e.stopPropagation()}
-                className="flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl"
+                className="project-dialog flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl"
               >
                 {/* Header */}
                 <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--border)] px-5 py-4 sm:px-6">

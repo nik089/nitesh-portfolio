@@ -8,12 +8,10 @@ import { FaLinkedin as Linkedin } from "react-icons/fa";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 const navLinks = [
-  { label: "Home", href: "#top" },
-  { label: "About", href: "#about" },
-  { label: "Experience", href: "#experience" },
   { label: "Projects", href: "#projects" },
+  { label: "Experience", href: "#experience" },
   { label: "Skills", href: "#skills" },
-  { label: "Education", href: "#education" },
+  { label: "About", href: "#about" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -36,7 +34,8 @@ export default function Navbar() {
       className="fixed inset-x-0 top-0 z-50 px-4 py-3"
     >
       <nav
-        className={`mx-auto flex max-w-6xl items-center justify-between rounded-2xl px-5 py-3 transition-all duration-300 ${isScrolled ? "glass-strong backdrop-blur-xl shadow-lg shadow-black/30" : "bg-transparent"
+        aria-label="Main navigation"
+        className={`portfolio-nav mx-auto max-w-6xl transition-all duration-300 ${isScrolled ? "glass-strong backdrop-blur-xl shadow-lg shadow-black/30" : "bg-transparent"
           }`}
       >
         {/* Logo */}
@@ -52,7 +51,7 @@ export default function Navbar() {
         </a>
 
         {/* Desktop Nav */}
-        <div className="hidden items-center gap-1 md:flex">
+        <div className="desktop-nav-links">
           {navLinks.map((item) => (
             <a
               key={item.label}
@@ -64,7 +63,7 @@ export default function Navbar() {
           ))}
         </div>
 
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="desktop-nav-actions">
           <ThemeToggle />
           <div className="mx-1 h-4 w-[1px] bg-[var(--border)]" />
           <a href="https://wa.me/919457181747?text=Hi%20Nitesh%2C%20I%20visited%20your%20portfolio!" target="_blank" rel="noreferrer" aria-label="WhatsApp"
@@ -86,11 +85,13 @@ export default function Navbar() {
         </div>
 
         {/* Mobile Toggle */}
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="compact-nav-actions">
           <ThemeToggle />
           <button
             type="button"
             aria-label={isOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isOpen}
+            aria-controls="compact-navigation"
             className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--text-primary)]"
             onClick={() => setIsOpen((o) => !o)}
           >
@@ -103,10 +104,11 @@ export default function Navbar() {
       <AnimatePresence>
         {isOpen && (
           <m.div
+            id="compact-navigation"
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
-            className="glass-strong mx-auto mt-2 max-w-6xl rounded-2xl p-4 md:hidden"
+            className="compact-nav-menu glass-strong mx-auto mt-2 max-w-6xl rounded-2xl p-4"
           >
             <div className="flex flex-col gap-1">
               {navLinks.map((item) => (

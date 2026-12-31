@@ -1,0 +1,37 @@
+# Portfolio interaction reference
+
+The scroll-driven laptop presentation and detection cursor are adapted from
+[Jonathan Jesni's portfolio](https://github.com/Jonathan-Jesni/portfolio-ver-2).
+The laptop geometry and screen artwork in this project are created in code.
+No reference project images, personal information, or 3D models are included.
+
+## Reference license
+
+Copyright (c) 2026 Jonathan Jesni
+
+You may use, change and publish this site's code and design for your own
+website, as long as you replace all of my personal content with your own before
+you publish. That includes my name, resume, contact details, project write-ups,
+project images and branding. Remove my files from your copy of the code too,
+not just from the live site.
+
+I'd love it if you also did any of these, but they're all optional:
+
+- Star the repo: https://github.com/Jonathan-Jesni/portfolio-ver-2
+- Fork it instead of uploading a separate copy.
+- Credit me on your site, for example "Based on Jonathan Jesni's portfolio".
+
+You may not present my projects, resume or experience as your own. You may not
+resell this code or design, or distribute it as a template, without written
+permission. To ask, use the contact section at https://www.jonathanjesni.com
+
+All other rights are reserved. This permission ends if you don't follow the
+terms above.
+
+This license covers only Jonathan Jesni's own work. Third-party and
+collaborators' material in this repository, including libraries, fonts, 3D
+models and images, belongs to its owners and stays under their terms. Nothing
+here limits rights you already have by law or under GitHub's Terms of Service.
+
+The code is provided "as is", without warranty of any kind. Jonathan Jesni is
+not liable for any claim, damage or other liability arising from its use.

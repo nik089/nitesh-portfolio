@@ -1,71 +1,55 @@
-"use client";
-
-import { m } from "framer-motion";
-import { Mail, MessageCircle } from "lucide-react";
+import { ArrowUpRight, Mail, MessageCircle } from "lucide-react";
 import { SiGithub as Github } from "react-icons/si";
 import { FaLinkedin as Linkedin } from "react-icons/fa";
 
+const sections = [
+  ["Home", "top"], ["Projects", "projects"], ["Experience", "experience"],
+  ["Skills", "skills"], ["About", "about"], ["Contact", "contact"],
+];
+
+const socials = [
+  { label: "GitHub", href: "https://github.com/nik089", icon: Github },
+  { label: "LinkedIn", href: "https://linkedin.com/in/niteshydv7", icon: Linkedin },
+  { label: "WhatsApp", href: "https://wa.me/919457181747?text=Hi%20Nitesh%2C%20I%20visited%20your%20portfolio!", icon: MessageCircle },
+  { label: "Email", href: "mailto:nikyadav085@gmail.com", icon: Mail },
+];
+
 export default function Footer() {
   return (
-    <footer className="relative border-t border-[var(--border)] bg-[var(--surface)] px-6 py-16">
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[rgba(0,212,255,0.2)] to-transparent" />
-
-      <div className="mx-auto max-w-6xl">
-        <m.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="grid gap-10 lg:grid-cols-[1.5fr_1fr]"
-        >
-          <div>
-            <div className="flex items-center gap-3 mb-5">
-              <div className="flex h-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--glass-panel)] px-3.5 font-mono text-sm font-bold backdrop-blur-md shadow-[0_0_15px_rgba(0,212,255,0.05)]">
-                <span className="text-[var(--text-muted)]">&lt;/</span>
-                <span className="bg-gradient-to-r from-[var(--primary)] to-[var(--secondary)] bg-clip-text text-transparent tracking-wide">NY</span>
-                <span className="text-[var(--text-muted)]">&gt;</span>
-              </div>
-              <span className="font-heading text-lg font-semibold text-[var(--text-primary)]">Nitesh Yadav</span>
+    <footer className="portfolio-footer">
+      <div className="footer-inner">
+        <div className="footer-main">
+          <div className="footer-profile">
+            <a href="#top" className="footer-brand" aria-label="Nitesh Yadav, home">
+              <span className="footer-mark" aria-hidden="true">&lt;/NY&gt;</span>
+              <span>Nitesh Yadav</span>
+            </a>
+            <p>Senior Frontend Developer · Angular, React &amp; Next.js · Noida, India</p>
+          </div>
+          <nav className="footer-nav" aria-label="Footer navigation">
+            <h2>Explore</h2>
+            <div className="footer-nav-links">
+              {sections.map(([label, id]) => <a key={id} href={`#${id}`}>{label}</a>)}
             </div>
-            <p className="max-w-md text-sm leading-7 text-[var(--text-secondary)]">
-              Senior Frontend Developer · Angular, React &amp; Next.js · Noida, India
-            </p>
-            <div className="mt-6 flex gap-3">
-              <a href="https://wa.me/919457181747?text=Hi%20Nitesh%2C%20I%20visited%20your%20portfolio!" target="_blank" rel="noreferrer" aria-label="WhatsApp"
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-[#25D366] transition-all hover:bg-[rgba(37,211,102,0.1)] hover:border-[rgba(37,211,102,0.4)]">
-                <MessageCircle className="h-4 w-4" />
-              </a>
-              <a href="https://github.com/nik089" target="_blank" rel="noreferrer" aria-label="GitHub"
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--text-primary)] transition-all hover:bg-[rgba(150,150,150,0.1)] hover:border-[rgba(150,150,150,0.3)]">
-                <Github className="h-4 w-4" />
-              </a>
-              <a href="https://linkedin.com/in/niteshydv7" target="_blank" rel="noreferrer" aria-label="LinkedIn"
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-[#0077b5] transition-all hover:bg-[rgba(0,119,181,0.1)] hover:border-[rgba(0,119,181,0.4)]">
-                <Linkedin className="h-4 w-4" />
-              </a>
-              <a href="mailto:nikyadav085@gmail.com" aria-label="Email"
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-[#ea4335] transition-all hover:bg-[rgba(234,67,53,0.1)] hover:border-[rgba(234,67,53,0.4)]">
-                <Mail className="h-4 w-4" />
-              </a>
+          </nav>
+          <div className="footer-connect">
+            <h2>Connect</h2>
+            <div className="footer-socials">
+              {socials.map(({ label, href, icon: Icon }) => (
+                <a key={label} href={href} target={href.startsWith("https:") ? "_blank" : undefined}
+                  rel={href.startsWith("https:") ? "noreferrer" : undefined}>
+                  <Icon size={16} aria-hidden="true" />
+                  <span>{label}</span>
+                  <ArrowUpRight size={14} className="footer-link-arrow" aria-hidden="true" />
+                  {href.startsWith("https:") && <span className="sr-only"> (opens in a new tab)</span>}
+                </a>
+              ))}
             </div>
           </div>
-
-          <div className="flex flex-col justify-between">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)] mb-3">Quick Links</p>
-              <div className="grid grid-cols-2 gap-2">
-                {["Home", "About", "Experience", "Projects", "Skills", "Contact"].map((l) => (
-                  <a key={l} href={`#${l.toLowerCase() === "home" ? "top" : l.toLowerCase()}`}
-                    className="font-mono text-sm text-[var(--text-secondary)] hover:text-[var(--primary)] transition-colors">
-                    {l}
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
-        </m.div>
-
-        <div className="mt-12 border-t border-[var(--border)] pt-6 flex items-center justify-between text-xs text-[var(--text-muted)]">
+        </div>
+        <div className="footer-bottom">
           <span>© 2026 Nitesh Yadav. All rights reserved.</span>
+          <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
         </div>
       </div>
     </footer>

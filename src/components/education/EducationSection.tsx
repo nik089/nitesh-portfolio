@@ -31,14 +31,8 @@ export default function EducationSection() {
         </m.div>
 
         <div className="terminal-window mx-auto w-full max-w-4xl">
-          <div className="terminal-header justify-between">
-            <div className="flex items-center gap-2">
-              <span className="terminal-dot bg-[#ff5f57]" />
-              <span className="terminal-dot bg-[#febc2e]" />
-              <span className="terminal-dot bg-[#28c840]" />
-            </div>
+          <div className="section-caption">
             <span className="font-mono text-xs text-[var(--text-muted)]">Education</span>
-            <span className="w-16" />
           </div>
 
           <div className="relative z-10 px-3 py-3 sm:px-5 sm:py-5">
